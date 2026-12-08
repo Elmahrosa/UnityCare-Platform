@@ -123,8 +123,8 @@ async def version():
 
 
 @app.get("/metrics")
-async def metrics():
-    return await metrics_endpoint()
+async def metrics(request: Request):
+    return await metrics_endpoint(request)
 
 
 @app.exception_handler(Exception)

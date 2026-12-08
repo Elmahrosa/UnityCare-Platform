@@ -1,4 +1,5 @@
 import asyncio
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -11,6 +12,11 @@ from app.models import *
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+cmd_url = context.get_x_argument(as_dictionary=True).get("url")
+db_url = cmd_url or os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+if db_url:
+    config.set_main_option("sqlalchemy.url", db_url)
 
 target_metadata = Base.metadata
 
