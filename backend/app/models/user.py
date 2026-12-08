@@ -9,20 +9,19 @@ from app.database import Base
 
 class UserRole(str, enum.Enum):
     PATIENT = "patient"
-    PROVIDER = "provider"  # Backward-compatible legacy clinician role.
+    PROVIDER = "provider"
     DOCTOR = "doctor"
     NURSE = "nurse"
     PHARMACIST = "pharmacist"
     LAB_TECH = "lab_tech"
     HOSPITAL_ADMIN = "hospital_admin"
     SUPER_ADMIN = "super_admin"
-    ADMIN = "admin"  # Backward-compatible legacy administrator role.
+    ADMIN = "admin"
     AUDITOR = "auditor"
 
 
 class User(Base):
     __tablename__ = "users"
-
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -37,13 +36,11 @@ class User(Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
-
     consents = relationship("Consent", back_populates="patient", lazy="selectin", foreign_keys="Consent.patient_id")
 
 
 class Role(Base):
     __tablename__ = "roles"
-
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     permissions: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -51,7 +48,6 @@ class Role(Base):
 
 class Session(Base):
     __tablename__ = "sessions"
-
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     refresh_token_hash: Mapped[str] = mapped_column(String(255), nullable=False)
