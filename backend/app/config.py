@@ -1,1 +1,1 @@
-    teos_rpc_url: Optional[str] = None
+teos_rpc_url: Optional[str] = None

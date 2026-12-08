@@ -1,9 +1,11 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, JSON, Integer, BigInteger, Text, ForeignKey, CheckConstraint, Index
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.dialects.postgresql import UUID, JSONB
 from app.database import Base
+
+PORTABLE_JSON = JSON().with_variant(JSONB(), "postgresql")
 
 
 class AuditEvent(Base):
@@ -41,7 +43,7 @@ class AuditLog(Base):
     resource_type: Mapped[str] = mapped_column(String(100), nullable=False)
     resource_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     input_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    rule_path: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    rule_path: Mapped[list] = mapped_column(PORTABLE_JSON, nullable=False, default=list)
     model_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
     human_readable_rationale: Mapped[str] = mapped_column(Text, nullable=False)
     prev_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)

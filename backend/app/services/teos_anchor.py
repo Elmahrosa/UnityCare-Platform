@@ -1,11 +1,10 @@
+from datetime import UTC, datetime, timedelta
 import asyncio
-from datetime import datetime, timedelta, timezone
 import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.config import settings
 from app.models.audit import AuditLog, TeosAnchorReceipt
-from app.services.audit import canonical_json
 
 
 class TeosAnchorAdapter:
@@ -31,13 +30,12 @@ class TeosAnchorAdapter:
 
 async def process_anchor_queue(session_factory: async_sessionmaker[AsyncSession], *, adapter=None,
                                batch_size: int = 25, max_attempts: int = 8) -> int:
-    """Process a bounded batch; caller schedules this worker independently of API writes."""
     adapter = adapter or TeosAnchorAdapter()
     if not adapter.rpc_url:
         return 0
     processed = 0
     async with session_factory() as db:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = select(TeosAnchorReceipt).where(
             TeosAnchorReceipt.status.in_(["PENDING", "RETRYING"]),
             (TeosAnchorReceipt.next_retry_at.is_(None)) | (TeosAnchorReceipt.next_retry_at <= now),
@@ -63,15 +61,15 @@ async def process_anchor_queue(session_factory: async_sessionmaker[AsyncSession]
                     receipt.next_retry_at = None
                 else:
                     receipt.status = "PENDING"
-                    receipt.next_retry_at = datetime.now(timezone.utc) + timedelta(seconds=60)
-            except (httpx.HTTPError, ValueError, asyncio.TimeoutError) as exc:
+                    receipt.next_retry_at = datetime.now(UTC) + timedelta(seconds=60)
+            except (httpx.HTTPError, ValueError, TimeoutError) as exc:
                 receipt.last_error = str(exc)[:2000]
                 if receipt.attempts >= max_attempts:
                     receipt.status = "FAILED"
                     receipt.next_retry_at = None
                 else:
                     receipt.status = "RETRYING"
-                    receipt.next_retry_at = datetime.now(timezone.utc) + timedelta(seconds=min(3600, 2 ** receipt.attempts * 5))
+                    receipt.next_retry_at = datetime.now(UTC) + timedelta(seconds=min(3600, 2 ** receipt.attempts * 5))
             processed += 1
         await db.commit()
     return processed
