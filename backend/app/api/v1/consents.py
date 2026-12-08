@@ -7,7 +7,12 @@ from app.database import get_db
 from app.middleware.access_control import get_patient_scope
 from app.middleware.auth import require_role
 from app.models.user import User, UserRole
-from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentRevoke, ConsentVersionResponse
+from app.schemas.consent import (
+    ConsentCreate,
+    ConsentResponse,
+    ConsentRevoke,
+    ConsentVersionResponse,
+)
 from app.services.consent import ConsentService
 
 router = APIRouter(prefix="/consent", tags=["Consent"])

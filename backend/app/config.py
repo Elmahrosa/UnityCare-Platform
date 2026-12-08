@@ -1,4 +1,4 @@
-﻿from typing import Optional
+﻿
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     db_pool_size: int = 20
     db_max_overflow: int = 10
 
-    redis_url: Optional[str] = None
+    redis_url: str | None = None
     rate_limit_per_minute: int = 120
     cors_origins: list[str] = ["*"]
 
@@ -23,8 +23,8 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     encryption_key: str = "dev-encryption-key-change-me-in-production"
-    teos_rpc_url: Optional[str] = None
-    otel_exporter_otlp_endpoint: Optional[str] = None
+    teos_rpc_url: str | None = None
+    otel_exporter_otlp_endpoint: str | None = None
 
 
 settings = Settings()

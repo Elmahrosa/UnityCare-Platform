@@ -14,7 +14,7 @@ def _async_database_url() -> str:
 engine = create_async_engine(
     _async_database_url(),
     echo=settings.debug,
-    **(dict(pool_size=settings.db_pool_size, max_overflow=settings.db_max_overflow)
+    **({"pool_size": settings.db_pool_size, "max_overflow": settings.db_max_overflow}
        if "postgresql" in settings.database_url else {}),
 )
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
