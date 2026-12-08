@@ -1,10 +1,12 @@
 import uuid
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.audit import AuditService
 from app.middleware.auth import require_role
 from app.models.user import User, UserRole
+from app.services.audit import AuditService
 
 router = APIRouter(prefix="/audit", tags=["Audit"])
 

@@ -1,7 +1,15 @@
 import uuid
 from datetime import datetime
+
 from pydantic import BaseModel
-from app.models.research import IRBStatus, DataClassification, CohortType, AccessPurpose, ComplianceVerdict
+
+from app.models.research import (
+    AccessPurpose,
+    CohortType,
+    ComplianceVerdict,
+    DataClassification,
+    IRBStatus,
+)
 
 
 class ResearchStudyCreate(BaseModel):

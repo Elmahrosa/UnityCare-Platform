@@ -1,7 +1,9 @@
 import asyncio
 from logging.config import fileConfig
+
 from sqlalchemy import pool
-from sqlalchemy.ext.asyncio import async_engine_from_config, AsyncConnection
+from sqlalchemy.ext.asyncio import AsyncConnection, async_engine_from_config
+
 from alembic import context
 from app.database import Base
 from app.models import *

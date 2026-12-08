@@ -1,12 +1,7 @@
-import uuid
-from datetime import datetime, timezone, timedelta
-import pytest
-import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
-from app.models.consent import Consent, ConsentVersion, ConsentPurpose, ConsentStatus
+from app.models.consent import ConsentPurpose
 from app.models.user import User
 from app.services.consent import ConsentService
 

@@ -1,12 +1,13 @@
 import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.auth import AuthService
-from app.services.audit import AuditService
-from app.schemas.user import UserResponse, UserUpdate
-from app.middleware.auth import require_role, get_current_user
+from app.middleware.auth import get_current_user, require_role
 from app.models.user import User, UserRole
+from app.schemas.user import UserResponse, UserUpdate
+from app.services.auth import AuthService
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 

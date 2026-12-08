@@ -1,22 +1,28 @@
-import uuid
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+﻿import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import status as http_status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.research import ResearchService
-from app.services.audit import AuditService
-from app.schemas.research import (
-    ResearchStudyCreate, ResearchStudyResponse,
-    ResearchCohortCreate, ResearchCohortResponse,
-    AccessRequest, AccessLogResponse,
-)
 from app.middleware.auth import get_current_user, require_role
-from app.models.user import User, UserRole
 from app.models.research import IRBStatus
+from app.models.user import User, UserRole
+from app.schemas.research import (
+    AccessLogResponse,
+    AccessRequest,
+    ResearchCohortCreate,
+    ResearchCohortResponse,
+    ResearchStudyCreate,
+    ResearchStudyResponse,
+)
+from app.services.audit import AuditService
+from app.services.research import ResearchService
 
 router = APIRouter(prefix="/research", tags=["Research"])
 
 
-@router.post("/studies", response_model=ResearchStudyResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/studies", response_model=ResearchStudyResponse, status_code=http_status.HTTP_201_CREATED)
 async def create_study(
     data: ResearchStudyCreate,
     db: AsyncSession = Depends(get_db),
@@ -26,7 +32,7 @@ async def create_study(
     study = await service.create_study(**data.model_dump())
     audit = AuditService(db)
     await audit.log_event("research.study.created", "research_study", resource_id=str(study.id), actor_id=current_user.id)
-    return study
+    return await service.get_study(study.id)
 
 
 @router.get("/studies", response_model=list[ResearchStudyResponse])
@@ -49,7 +55,7 @@ async def get_study(
     service = ResearchService(db)
     study = await service.get_study(study_id)
     if not study:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Study not found")
+        raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail="Study not found")
     return study
 
 
@@ -68,13 +74,13 @@ async def update_irb(
     parsed_expiry = datetime.fromisoformat(expiry_date) if expiry_date else None
     study = await service.update_irb_status(study_id, status, parsed_approval, parsed_expiry)
     if not study:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Study not found")
+        raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail="Study not found")
     audit = AuditService(db)
     await audit.log_event("research.study.irb_updated", "research_study", resource_id=str(study.id), actor_id=current_user.id, details={"irb_status": status.value})
     return study
 
 
-@router.post("/cohorts", response_model=ResearchCohortResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/cohorts", response_model=ResearchCohortResponse, status_code=http_status.HTTP_201_CREATED)
 async def create_cohort(
     data: ResearchCohortCreate,
     db: AsyncSession = Depends(get_db),
@@ -102,7 +108,7 @@ async def request_access(
             requester=current_user,
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(e))
     audit = AuditService(db)
     await audit.log_event(
         "research.access.requested", "research_access",

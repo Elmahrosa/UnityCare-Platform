@@ -1,9 +1,12 @@
-import uuid
-from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, ForeignKey, Enum as SAEnum, Text, Boolean, JSON
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID
 import enum
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String, Text
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.database import Base
 
 
@@ -57,8 +60,8 @@ class ResearchStudy(Base):
     principal_investigator: Mapped[str] = mapped_column(String(255), nullable=False)
     institution: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
 
     cohorts: Mapped[list["ResearchCohort"]] = relationship(back_populates="study", cascade="all, delete-orphan")
 
@@ -74,7 +77,7 @@ class ResearchCohort(Base):
     member_count: Mapped[int] = mapped_column(default=0)
     allowed_purposes: Mapped[list] = mapped_column(JSON, default=list)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
     study: Mapped[ResearchStudy] = relationship(back_populates="cohorts")
 
@@ -90,4 +93,4 @@ class ResearchAccessLog(Base):
     verdict: Mapped[ComplianceVerdict] = mapped_column(SAEnum(ComplianceVerdict), nullable=False)
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
     dimensions_evaluated: Mapped[dict] = mapped_column(JSON, default=dict)
-    access_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    access_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

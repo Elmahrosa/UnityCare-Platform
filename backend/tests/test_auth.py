@@ -1,14 +1,11 @@
-import uuid
-from datetime import datetime, timezone, timedelta
-from jose import jwt
-import pytest
-import pytest_asyncio
+from datetime import UTC, datetime, timedelta
+
 from httpx import AsyncClient
+from jose import jwt
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 from app.config import settings
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.services.auth import AuthService
 
 
@@ -91,8 +88,8 @@ class TestAuthTokens:
             "sub": str(test_user.id),
             "email": test_user.email,
             "role": test_user.role.value,
-            "iat": datetime.now(timezone.utc) - timedelta(hours=2),
-            "exp": datetime.now(timezone.utc) - timedelta(hours=1),
+            "iat": datetime.now(UTC) - timedelta(hours=2),
+            "exp": datetime.now(UTC) - timedelta(hours=1),
         }
         expired_token = jwt.encode(expired_payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
         verified = await auth.verify_token(expired_token)
@@ -111,7 +108,7 @@ class TestAuthTokens:
 
     async def test_login_while_locked(self, db_session: AsyncSession, test_user: User):
         auth = AuthService(db_session)
-        test_user.locked_until = datetime.now(timezone.utc) + timedelta(hours=1)
+        test_user.locked_until = datetime.now(UTC) + timedelta(hours=1)
         await db_session.flush()
         user = await auth.authenticate(test_user.email, "TestPass123!")
         assert user is None
@@ -128,12 +125,13 @@ class TestAuthTokens:
         auth = AuthService(db_session)
         token = auth.create_access_token(test_user)
         from jose import jwt
+
         from app.config import settings
         bad_payload = {
             "sub": "not-a-uuid-at-all",
             "type": "access",
-            "iat": datetime.now(timezone.utc),
-            "exp": datetime.now(timezone.utc) + timedelta(minutes=15),
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=15),
         }
         bad_token = jwt.encode(bad_payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
         user = await auth.verify_token(bad_token)

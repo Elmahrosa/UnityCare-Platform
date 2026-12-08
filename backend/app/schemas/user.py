@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+
 from app.models.user import UserRole
 
 
@@ -56,5 +57,5 @@ class MFASetupResponse(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    full_name: Optional[str] = None
-    locale: Optional[str] = None
+    full_name: str | None = None
+    locale: str | None = None

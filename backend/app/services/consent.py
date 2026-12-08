@@ -1,10 +1,12 @@
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import select, desc
+from datetime import UTC, datetime
+
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.consent import Consent, ConsentVersion, ConsentPurpose, ConsentStatus
-from app.utils.hashing import compute_consent_hash
+
+from app.models.consent import Consent, ConsentPurpose, ConsentStatus, ConsentVersion
 from app.services.audit import AuditService
+from app.utils.hashing import compute_consent_hash
 
 
 class ConsentService:
@@ -83,7 +85,7 @@ class ConsentService:
                 "purpose": consent.purpose.value,
                 "jurisdiction": consent.jurisdiction,
                 "previous_status": old_status.value,
-                "revoked_at": datetime.now(timezone.utc).isoformat(),
+                "revoked_at": datetime.now(UTC).isoformat(),
             },
             changed_by=actor_id,
         )

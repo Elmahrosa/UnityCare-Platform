@@ -1,26 +1,27 @@
 import uuid
 from datetime import datetime
+
 from pydantic import BaseModel
-from typing import Optional
+
 from app.models.medical import AppointmentStatus
 
 
 class VitalSignsCreate(BaseModel):
-    heart_rate: Optional[int] = None
-    oxygen_saturation: Optional[float] = None
-    blood_pressure_systolic: Optional[int] = None
-    blood_pressure_diastolic: Optional[int] = None
-    temperature: Optional[float] = None
+    heart_rate: int | None = None
+    oxygen_saturation: float | None = None
+    blood_pressure_systolic: int | None = None
+    blood_pressure_diastolic: int | None = None
+    temperature: float | None = None
 
 
 class VitalSignsResponse(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
-    heart_rate: Optional[int] = None
-    oxygen_saturation: Optional[float] = None
-    blood_pressure_systolic: Optional[int] = None
-    blood_pressure_diastolic: Optional[int] = None
-    temperature: Optional[float] = None
+    heart_rate: int | None = None
+    oxygen_saturation: float | None = None
+    blood_pressure_systolic: int | None = None
+    blood_pressure_diastolic: int | None = None
+    temperature: float | None = None
     recorded_at: datetime
     created_at: datetime
 
@@ -30,14 +31,14 @@ class VitalSignsResponse(BaseModel):
 class AppointmentCreate(BaseModel):
     patient_id: uuid.UUID
     doctor_id: uuid.UUID
-    reason: Optional[str] = None
-    notes: Optional[str] = None
+    reason: str | None = None
+    notes: str | None = None
     scheduled_at: datetime
 
 
 class AppointmentUpdate(BaseModel):
-    status: Optional[AppointmentStatus] = None
-    notes: Optional[str] = None
+    status: AppointmentStatus | None = None
+    notes: str | None = None
 
 
 class AppointmentResponse(BaseModel):
@@ -45,8 +46,8 @@ class AppointmentResponse(BaseModel):
     patient_id: uuid.UUID
     doctor_id: uuid.UUID
     status: AppointmentStatus
-    reason: Optional[str] = None
-    notes: Optional[str] = None
+    reason: str | None = None
+    notes: str | None = None
     scheduled_at: datetime
     created_at: datetime
     updated_at: datetime
@@ -56,25 +57,25 @@ class AppointmentResponse(BaseModel):
 
 class MedicalRecordCreate(BaseModel):
     patient_id: uuid.UUID
-    doctor_id: Optional[uuid.UUID] = None
+    doctor_id: uuid.UUID | None = None
     record_type: str
     title: str
-    description: Optional[str] = None
-    icd_code: Optional[str] = None
-    icd_description: Optional[str] = None
-    data: Optional[dict] = None
+    description: str | None = None
+    icd_code: str | None = None
+    icd_description: str | None = None
+    data: dict | None = None
 
 
 class MedicalRecordResponse(BaseModel):
     id: uuid.UUID
     patient_id: uuid.UUID
-    doctor_id: Optional[uuid.UUID] = None
+    doctor_id: uuid.UUID | None = None
     record_type: str
     title: str
-    description: Optional[str] = None
-    icd_code: Optional[str] = None
-    icd_description: Optional[str] = None
-    data: Optional[dict] = None
+    description: str | None = None
+    icd_code: str | None = None
+    icd_description: str | None = None
+    data: dict | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -84,14 +85,14 @@ class MedicalRecordResponse(BaseModel):
 class IcdCodeCreate(BaseModel):
     code: str
     description: str
-    category: Optional[str] = None
+    category: str | None = None
 
 
 class IcdCodeResponse(BaseModel):
     id: uuid.UUID
     code: str
     description: str
-    category: Optional[str] = None
+    category: str | None = None
     is_active: bool
 
     model_config = {"from_attributes": True}

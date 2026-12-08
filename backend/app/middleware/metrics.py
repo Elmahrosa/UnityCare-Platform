@@ -1,9 +1,9 @@
 import time
-from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
-
 
 REQUEST_COUNT = Counter(
     "http_requests_total",
@@ -32,5 +32,4 @@ class MetricsMiddleware(BaseHTTPMiddleware):
 
 
 async def metrics_endpoint(request: Request):
-    from starlette.responses import Response
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
