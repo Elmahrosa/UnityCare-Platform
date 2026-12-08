@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "unitycare-frontend",
   "version": "1.0.0",
   "private": true,
@@ -12,11 +12,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "next": "^15.5.29",
-=======
     "next": "^16.5.1",
->>>>>>> origin/dependabot/npm_and_yarn/frontend/multi-91bdee1e9d
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
