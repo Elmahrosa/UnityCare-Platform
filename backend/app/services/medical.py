@@ -1,118 +1,118 @@
-import uuid
+from datetime import datetime, timezone
 from sqlalchemy import select, desc, or_
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.medical import VitalSigns, Appointment, MedicalRecord, IcdCode
+from app.models.medical import VitalSigns, Appointment, AppointmentStatus, MedicalRecord, MedicalRecordVersion, IcdCode
+from app.utils.encryption import encrypt_phi
+
+
+class AppointmentConflictError(ValueError):
+    pass
 
 
 class MedicalService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    # -- Vitals ----------------------------------------------------------
-
-    async def create_vitals(self, user_id: uuid.UUID, **kwargs) -> VitalSigns:
+    async def create_vitals(self, user_id, **kwargs):
         record = VitalSigns(user_id=user_id, **kwargs)
         self.db.add(record)
         await self.db.flush()
         return record
 
-    async def get_latest_vitals(self, user_id: uuid.UUID) -> VitalSigns | None:
-        result = await self.db.execute(
-            select(VitalSigns)
-            .where(VitalSigns.user_id == user_id)
-            .order_by(desc(VitalSigns.recorded_at))
-            .limit(1)
-        )
+    async def get_latest_vitals(self, user_id):
+        result = await self.db.execute(select(VitalSigns).where(VitalSigns.user_id == user_id).order_by(desc(VitalSigns.recorded_at)).limit(1))
         return result.scalar_one_or_none()
 
-    async def get_vitals_history(self, user_id: uuid.UUID, limit: int = 20) -> list[VitalSigns]:
-        result = await self.db.execute(
-            select(VitalSigns)
-            .where(VitalSigns.user_id == user_id)
-            .order_by(desc(VitalSigns.recorded_at))
-            .limit(limit)
-        )
+    async def get_vitals_history(self, user_id, limit=20):
+        result = await self.db.execute(select(VitalSigns).where(VitalSigns.user_id == user_id).order_by(desc(VitalSigns.recorded_at)).limit(limit))
         return list(result.scalars().all())
 
-    # -- Appointments ----------------------------------------------------
-
-    async def create_appointment(self, **kwargs) -> Appointment:
-        apt = Appointment(**kwargs)
-        self.db.add(apt)
+    async def create_appointment(self, **kwargs):
+        start = kwargs["scheduled_at"]
+        if start.tzinfo is None:
+            raise ValueError("scheduled_at must include a timezone")
+        duration = kwargs.pop("duration_minutes", 30)
+        if not 5 <= duration <= 240:
+            raise ValueError("duration_minutes must be between 5 and 240")
+        end = start + __import__("datetime").timedelta(minutes=duration)
+        stmt = select(Appointment).where(
+            Appointment.doctor_id == kwargs["doctor_id"],
+            Appointment.status.notin_([AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW]),
+            Appointment.scheduled_at < end,
+        )
+        result = await self.db.execute(stmt)
+        for existing in result.scalars().all():
+            existing_end = existing.scheduled_at + __import__("datetime").timedelta(minutes=existing.duration_minutes)
+            if existing_end > start:
+                raise AppointmentConflictError("Doctor already has an appointment in this time range")
+        appointment = Appointment(**kwargs, duration_minutes=duration)
+        self.db.add(appointment)
         await self.db.flush()
-        return apt
+        return appointment
 
-    async def get_appointment(self, appointment_id: uuid.UUID) -> Appointment | None:
+    async def get_appointment(self, appointment_id):
         result = await self.db.execute(select(Appointment).where(Appointment.id == appointment_id))
         return result.scalar_one_or_none()
 
-    async def update_appointment(self, appointment_id: uuid.UUID, **kwargs) -> Appointment | None:
-        apt = await self.get_appointment(appointment_id)
-        if not apt:
+    async def update_appointment(self, appointment_id, **kwargs):
+        appointment = await self.get_appointment(appointment_id)
+        if not appointment:
             return None
+        allowed = {"status", "notes"}
+        if set(kwargs) - allowed:
+            raise ValueError("Only status and notes may be updated")
+        if "status" in kwargs:
+            transitions = {
+                AppointmentStatus.SCHEDULED: {AppointmentStatus.CHECKED_IN, AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW},
+                AppointmentStatus.CHECKED_IN: {AppointmentStatus.IN_CONSULTATION, AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW},
+                AppointmentStatus.IN_CONSULTATION: {AppointmentStatus.COMPLETED},
+            }
+            next_status = kwargs["status"]
+            if next_status != appointment.status and next_status not in transitions.get(appointment.status, set()):
+                raise ValueError("Invalid appointment status transition")
         for key, value in kwargs.items():
             if value is not None:
-                setattr(apt, key, value)
+                setattr(appointment, key, value)
         await self.db.flush()
-        return apt
+        return appointment
 
-    async def get_appointments_by_doctor(
-        self, doctor_id: uuid.UUID, skip: int = 0, limit: int = 50
-    ) -> list[Appointment]:
-        result = await self.db.execute(
-            select(Appointment)
-            .where(Appointment.doctor_id == doctor_id)
-            .order_by(desc(Appointment.scheduled_at))
-            .offset(skip)
-            .limit(limit)
-        )
+    async def get_appointments_by_doctor(self, doctor_id, skip=0, limit=50):
+        result = await self.db.execute(select(Appointment).where(Appointment.doctor_id == doctor_id).order_by(desc(Appointment.scheduled_at)).offset(skip).limit(limit))
         return list(result.scalars().all())
 
-    async def get_appointments_by_patient(
-        self, patient_id: uuid.UUID, skip: int = 0, limit: int = 50
-    ) -> list[Appointment]:
-        result = await self.db.execute(
-            select(Appointment)
-            .where(Appointment.patient_id == patient_id)
-            .order_by(desc(Appointment.scheduled_at))
-            .offset(skip)
-            .limit(limit)
-        )
+    async def get_appointments_by_patient(self, patient_id, skip=0, limit=50):
+        result = await self.db.execute(select(Appointment).where(Appointment.patient_id == patient_id).order_by(desc(Appointment.scheduled_at)).offset(skip).limit(limit))
         return list(result.scalars().all())
 
-    async def delete_appointment(self, appointment_id: uuid.UUID) -> bool:
-        apt = await self.get_appointment(appointment_id)
-        if not apt:
+    async def delete_appointment(self, appointment_id):
+        appointment = await self.get_appointment(appointment_id)
+        if not appointment:
             return False
-        await self.db.delete(apt)
+        await self.db.delete(appointment)
         await self.db.flush()
         return True
 
-    # -- Medical Records -------------------------------------------------
-
-    async def create_medical_record(self, **kwargs) -> MedicalRecord:
+    async def create_medical_record(self, **kwargs):
+        for field in ("title", "description"):
+            if kwargs.get(field) is not None:
+                kwargs[field] = encrypt_phi(kwargs[field])
+        if kwargs.get("data") is not None:
+            import json
+            kwargs["data"] = {"_encrypted": encrypt_phi(json.dumps(kwargs["data"], sort_keys=True))}
         record = MedicalRecord(**kwargs)
         self.db.add(record)
         await self.db.flush()
         return record
 
-    async def get_medical_record(self, record_id: uuid.UUID) -> MedicalRecord | None:
+    async def get_medical_record(self, record_id):
         result = await self.db.execute(select(MedicalRecord).where(MedicalRecord.id == record_id))
         return result.scalar_one_or_none()
 
-    async def get_records_by_patient(
-        self, patient_id: uuid.UUID, skip: int = 0, limit: int = 50
-    ) -> list[MedicalRecord]:
-        result = await self.db.execute(
-            select(MedicalRecord)
-            .where(MedicalRecord.patient_id == patient_id)
-            .order_by(desc(MedicalRecord.created_at))
-            .offset(skip)
-            .limit(limit)
-        )
+    async def get_records_by_patient(self, patient_id, skip=0, limit=50):
+        result = await self.db.execute(select(MedicalRecord).where(MedicalRecord.patient_id == patient_id).order_by(desc(MedicalRecord.created_at)).offset(skip).limit(limit))
         return list(result.scalars().all())
 
-    async def delete_medical_record(self, record_id: uuid.UUID) -> bool:
+    async def delete_medical_record(self, record_id):
         record = await self.get_medical_record(record_id)
         if not record:
             return False
@@ -120,30 +120,19 @@ class MedicalService:
         await self.db.flush()
         return True
 
-    # -- ICD-10 Codes ----------------------------------------------------
-
-    async def search_icd_codes(self, query: str, limit: int = 20) -> list[IcdCode]:
-        stmt = select(IcdCode).where(
-            IcdCode.is_active == True,
-            or_(
-                IcdCode.code.ilike(f"%{query}%"),
-                IcdCode.description.ilike(f"%{query}%"),
-            ),
-        ).limit(limit)
-        result = await self.db.execute(stmt)
+    async def search_icd_codes(self, query, limit=20):
+        result = await self.db.execute(select(IcdCode).where(IcdCode.is_active.is_(True), or_(IcdCode.code.ilike(f"%{query}%"), IcdCode.description.ilike(f"%{query}%"))).limit(limit))
         return list(result.scalars().all())
 
-    async def get_icd_code(self, code: str) -> IcdCode | None:
-        result = await self.db.execute(
-            select(IcdCode).where(IcdCode.code == code, IcdCode.is_active == True)
-        )
+    async def get_icd_code(self, code):
+        result = await self.db.execute(select(IcdCode).where(IcdCode.code == code, IcdCode.is_active.is_(True)))
         return result.scalar_one_or_none()
 
-    async def create_icd_code(self, code: str, description: str, category: str | None = None) -> IcdCode:
+    async def create_icd_code(self, code, description, category=None):
         existing = await self.get_icd_code(code)
         if existing:
             return existing
-        icd = IcdCode(code=code, description=description, category=category)
-        self.db.add(icd)
+        code_record = IcdCode(code=code, description=description, category=category)
+        self.db.add(code_record)
         await self.db.flush()
-        return icd
+        return code_record
