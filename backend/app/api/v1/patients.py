@@ -1,14 +1,16 @@
-from typing import Annotated
 import uuid
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.fhir import FHIRService
-from app.services.audit import AuditService
-from app.schemas.patient import PatientCreate, PatientResponse
+from app.middleware.access_control import get_hospital_scope, get_patient_scope
 from app.middleware.auth import require_role
-from app.middleware.access_control import get_patient_scope, get_hospital_scope
 from app.models.user import User, UserRole
+from app.schemas.patient import PatientCreate, PatientResponse
+from app.services.audit import AuditService
+from app.services.fhir import FHIRService
 
 router = APIRouter(prefix="/fhir/Patient", tags=["FHIR Patient"])
 HospitalScope = Annotated[uuid.UUID | None, Depends(get_hospital_scope)]

@@ -16,7 +16,7 @@ import logging
 import os
 import sys
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -327,7 +327,7 @@ class SeedClient:
             log.warning("  ↳ No token for doctor %s", doctor_email)
             return None
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         hour, minute = map(int, appointment["time"].split(":"))
         scheduled_at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         if scheduled_at < now:

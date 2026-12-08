@@ -1,8 +1,9 @@
 from datetime import UTC, datetime, timedelta
-import asyncio
+
 import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from app.config import settings
 from app.models.audit import AuditLog, TeosAnchorReceipt
 

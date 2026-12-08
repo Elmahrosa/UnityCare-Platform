@@ -1,9 +1,11 @@
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import select, func, desc, text
+from datetime import UTC, datetime
+
+from sqlalchemy import desc, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.audit import AuditEvent, AuditLog, TeosAnchorReceipt
 from app.utils.hashing import compute_event_hash
 
@@ -12,7 +14,7 @@ def canonical_json(value: dict) -> str:
     """Stable UTF-8 JSON; datetimes are normalized to UTC ISO-8601 with Z."""
     def normalize(item):
         if isinstance(item, datetime):
-            dt = item.replace(tzinfo=timezone.utc) if item.tzinfo is None else item.astimezone(timezone.utc)
+            dt = item.replace(tzinfo=UTC) if item.tzinfo is None else item.astimezone(UTC)
             return dt.isoformat(timespec="microseconds").replace("+00:00", "Z")
         if isinstance(item, uuid.UUID):
             return str(item)
@@ -60,7 +62,7 @@ async def log_audit_entry(db: AsyncSession, *, hospital_id, actor_id, actor_role
         previous_query = previous_query.where(AuditLog.hospital_id == hospital_id)
     sequence_num = (await db.execute(sequence_query)).scalar_one() or 0
     prev_hash = (await db.execute(previous_query)).scalar_one_or_none()
-    timestamp = datetime.now(timezone.utc)
+    timestamp = datetime.now(UTC)
     input_hash = hashlib.sha256(canonical_json(input_data if input_data is not None else {}).encode("utf-8")).hexdigest()
     payload = _audit_payload(sequence_num=sequence_num + 1, timestamp=timestamp, hospital_id=hospital_id,
         actor_id=actor_id, actor_role=actor_role, action=action, resource_type=resource_type,
@@ -104,12 +106,31 @@ class AuditService:
                         resource_id=None, details=None, ip_address=None, *, actor_role="unknown",
                         hospital_id=None, input_data=None, rule_path=None, model_version=None,
                         human_readable_rationale=None):
-        legacy = AuditEvent(event_id=uuid.uuid4(), actor_id=actor_id, actor_email=actor_email,
-            action=action, resource_type=resource_type, resource_id=resource_id, details=details,
-            ip_address=ip_address, previous_hash=None,
-            event_hash=compute_event_hash(None, {"action": action, "resource_type": resource_type,
-                "resource_id": resource_id, "actor_id": str(actor_id) if actor_id else None,
-                "actor_email": actor_email, "timestamp": datetime.now(timezone.utc).isoformat()}))
+        prev_legacy = await self._get_last_hash()
+        now_legacy = datetime.now(UTC).replace(tzinfo=None)
+        legacy = AuditEvent(
+            event_id=uuid.uuid4(),
+            actor_id=actor_id,
+            actor_email=actor_email,
+            action=action,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            details=details,
+            ip_address=ip_address,
+            previous_hash=prev_legacy,
+            timestamp=now_legacy,
+            event_hash=compute_event_hash(
+                prev_legacy,
+                {
+                    "action": action,
+                    "resource_type": resource_type,
+                    "resource_id": resource_id,
+                    "actor_id": str(actor_id) if actor_id else None,
+                    "actor_email": actor_email,
+                    "timestamp": now_legacy.isoformat(),
+                },
+            ),
+        )
         self.db.add(legacy)
         entry = await log_audit_entry(self.db, hospital_id=hospital_id, actor_id=actor_id,
             actor_role=actor_role, action=action, resource_type=resource_type, resource_id=resource_id,
@@ -136,7 +157,7 @@ class AuditService:
         for event in rows:
             payload = {"action": event.action, "resource_type": event.resource_type, "resource_id": event.resource_id,
                 "actor_id": str(event.actor_id) if event.actor_id else None, "actor_email": event.actor_email,
-                "timestamp": event.timestamp.isoformat()}
+                "timestamp": (event.timestamp.replace(tzinfo=None) if event.timestamp.tzinfo else event.timestamp).isoformat()}
             if event.previous_hash != previous or compute_event_hash(previous, payload) != event.event_hash:
                 return False
             previous = event.event_hash

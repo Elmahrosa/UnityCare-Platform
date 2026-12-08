@@ -1,14 +1,26 @@
 import uuid
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.medical import MedicalService, AppointmentConflictError
-from app.services.audit import AuditService
-from app.schemas.medical import VitalSignsCreate, VitalSignsResponse, AppointmentCreate, AppointmentUpdate, AppointmentResponse, MedicalRecordCreate, MedicalRecordResponse, IcdCodeCreate, IcdCodeResponse
+from app.middleware.access_control import get_hospital_scope, get_patient_scope
 from app.middleware.auth import require_role
-from app.middleware.access_control import get_patient_scope, get_hospital_scope
 from app.models.user import User, UserRole
+from app.schemas.medical import (
+    AppointmentCreate,
+    AppointmentResponse,
+    AppointmentUpdate,
+    IcdCodeCreate,
+    IcdCodeResponse,
+    MedicalRecordCreate,
+    MedicalRecordResponse,
+    VitalSignsCreate,
+    VitalSignsResponse,
+)
+from app.services.audit import AuditService
+from app.services.medical import AppointmentConflictError, MedicalService
 
 router = APIRouter(tags=["Medical"])
 HospitalScope = Annotated[uuid.UUID | None, Depends(get_hospital_scope)]

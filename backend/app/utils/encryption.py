@@ -1,4 +1,5 @@
 from cryptography.fernet import Fernet, InvalidToken
+
 from app.config import settings
 
 _PREFIX = "fernet:v1:"
@@ -24,7 +25,7 @@ def encrypt_phi(value: str | None) -> str | None:
 def decrypt_phi(value: str | None) -> str | None:
     if value is None:
         return None
-    token = value[len(_PREFIX):] if value.startswith(_PREFIX) else value
+    token = value.removeprefix(_PREFIX)
     # Prior app versions stored Fernet tokens without a prefix. Preserve legacy
     # plaintext rows by only decrypting recognizable Fernet tokens.
     if not token.startswith("gAAAA"):

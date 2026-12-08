@@ -1,12 +1,14 @@
 import uuid
-from datetime import datetime, timedelta, timezone
-from jose import jwt, JWTError
+from datetime import UTC, datetime, timedelta
+
+import pyotp
+from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.config import settings
 from app.models.user import User, UserRole
 from app.utils.security import hash_password, verify_password
-import pyotp
 
 
 class AuthService:
@@ -33,12 +35,12 @@ class AuthService:
         user = result.scalar_one_or_none()
         if not user:
             return None
-        if user.locked_until and user.locked_until > datetime.now(timezone.utc):
+        if user.locked_until and user.locked_until > datetime.now(UTC):
             return None
         if not verify_password(password, user.password_hash):
             user.failed_login_attempts += 1
             if user.failed_login_attempts >= 5:
-                user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
+                user.locked_until = datetime.now(UTC) + timedelta(minutes=15)
             await self.db.flush()
             return None
         user.failed_login_attempts = 0
@@ -52,8 +54,8 @@ class AuthService:
             "type": "access",
             "email": user.email,
             "role": user.role.value,
-            "iat": datetime.now(timezone.utc),
-            "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes),
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes),
         }
         return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
@@ -61,8 +63,8 @@ class AuthService:
         payload = {
             "sub": str(user.id),
             "type": "refresh",
-            "iat": datetime.now(timezone.utc),
-            "exp": datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days),
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days),
         }
         return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 

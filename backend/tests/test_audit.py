@@ -1,10 +1,7 @@
 import uuid
-from datetime import datetime, timezone
-import pytest
-import pytest_asyncio
-from httpx import AsyncClient
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
 
 from app.models.audit import AuditEvent
 from app.services.audit import AuditService

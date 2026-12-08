@@ -1,12 +1,14 @@
 from typing import Annotated
 from uuid import UUID
+
 from fastapi import Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
 from app.middleware.auth import get_current_user
-from app.models.user import User, UserRole
 from app.models.patient import Patient
+from app.models.user import User, UserRole
 from app.services.audit import log_audit_entry
 
 

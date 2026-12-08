@@ -1,12 +1,14 @@
 import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.consent import ConsentService
-from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentRevoke
-from app.middleware.auth import get_current_user, require_role
 from app.middleware.access_control import get_patient_scope
+from app.middleware.auth import require_role
 from app.models.user import User, UserRole
+from app.schemas.consent import ConsentCreate, ConsentResponse, ConsentRevoke, ConsentVersionResponse
+from app.services.consent import ConsentService
 
 router = APIRouter(prefix="/consent", tags=["Consent"])
 
@@ -81,7 +83,7 @@ async def revoke_consent(
     return consent
 
 
-@router.get("/{consent_id}/versions", response_model=list)
+@router.get("/{consent_id}/versions", response_model=list[ConsentVersionResponse])
 async def get_consent_versions(
     consent_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),

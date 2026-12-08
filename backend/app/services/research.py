@@ -1,14 +1,23 @@
-import uuid
-import json
-from datetime import datetime, timezone
+﻿import uuid
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+
 from app.models.research import (
-    ResearchStudy, ResearchCohort, ResearchAccessLog,
-    IRBStatus, ComplianceVerdict, AccessPurpose,
+    AccessPurpose,
+    ComplianceVerdict,
+    IRBStatus,
+    ResearchAccessLog,
+    ResearchCohort,
+    ResearchStudy,
 )
 from app.models.user import User, UserRole
+
+
+def _val(v):
+    return v.value if hasattr(v, "value") else v
 
 
 class ResearchService:
@@ -46,6 +55,8 @@ class ResearchService:
         return study
 
     async def create_cohort(self, **data) -> ResearchCohort:
+        if isinstance(data.get("study_id"), str):
+            data["study_id"] = uuid.UUID(data["study_id"])
         cohort = ResearchCohort(**data)
         self.db.add(cohort)
         await self.db.flush()
@@ -65,12 +76,15 @@ class ResearchService:
         dimensions = {}
 
         # Dimension 1: IRB status
-        irb_ok = study.irb_status == IRBStatus.APPROVED
-        if study.irb_expiry_date and study.irb_expiry_date < datetime.now(timezone.utc):
-            irb_ok = False
+        irb_str = _val(study.irb_status)
+        irb_ok = irb_str == IRBStatus.APPROVED.value
+        if study.irb_expiry_date:
+            expiry = study.irb_expiry_date if study.irb_expiry_date.tzinfo else study.irb_expiry_date.replace(tzinfo=UTC)
+            if expiry < datetime.now(UTC):
+                irb_ok = False
         dimensions["irb_status"] = {
             "passed": irb_ok,
-            "detail": f"IRB is {study.irb_status.value}, expires {study.irb_expiry_date.isoformat() if study.irb_expiry_date else 'N/A'}"
+            "detail": f"IRB is {irb_str}, expires {study.irb_expiry_date.isoformat() if study.irb_expiry_date else 'N/A'}"
         }
 
         # Dimension 2: Study active
@@ -78,29 +92,32 @@ class ResearchService:
         dimensions["study_active"] = {"passed": active_ok, "detail": f"Study is {'active' if active_ok else 'inactive'}"}
 
         # Dimension 3: Role
-        role_ok = requester.role in (UserRole.ADMIN, UserRole.PROVIDER) or purpose == AccessPurpose.AUDIT
+        role_str = _val(requester.role)
+        purpose_str = _val(purpose)
+        role_ok = role_str in (UserRole.ADMIN.value, UserRole.PROVIDER.value) or purpose_str == AccessPurpose.AUDIT.value
         dimensions["role_authorization"] = {
             "passed": role_ok,
-            "detail": f"Requester role is {requester.role.value}"
+            "detail": f"Requester role is {role_str}"
         }
 
         # Dimension 4: Cohort scope
         cohort_ok = True
         cohort_detail = "No cohort restriction"
         if cohort:
-            if cohort.cohort_type.value == "blinded" and purpose == AccessPurpose.RESEARCH:
-                cohort_ok = True  # Blinded cohorts are OK for research
+            ctype_str = _val(cohort.cohort_type)
+            if ctype_str == "blinded" and purpose_str == AccessPurpose.RESEARCH.value:
+                cohort_ok = True
             cohort_ok = cohort.is_active
-            cohort_detail = f"Cohort '{cohort.name}' is {'active' if cohort_ok else 'inactive'}, type={cohort.cohort_type.value}"
+            cohort_detail = f"Cohort '{cohort.name}' is {'active' if cohort_ok else 'inactive'}, type={ctype_str}"
         dimensions["cohort_scope"] = {"passed": cohort_ok, "detail": cohort_detail}
 
         # Dimension 5: Purpose alignment
         purpose_ok = True
         if cohort and cohort.allowed_purposes:
-            purpose_ok = purpose.value in cohort.allowed_purposes
+            purpose_ok = purpose_str in cohort.allowed_purposes
         dimensions["purpose_alignment"] = {
             "passed": purpose_ok,
-            "detail": f"Purpose '{purpose.value}' is {'allowed' if purpose_ok else 'not allowed'} for this cohort"
+            "detail": f"Purpose '{purpose_str}' is {'allowed' if purpose_ok else 'not allowed'} for this cohort"
         }
 
         # Dimension 6: Geographic scope
@@ -108,10 +125,11 @@ class ResearchService:
         dimensions["geographic_scope"] = {"passed": geo_ok, "detail": f"Geographic scope: {study.geographic_scope or 'global'}"}
 
         # Dimension 7: Data classification
-        class_ok = requester.role == UserRole.ADMIN or study.data_classification.value not in ("restricted", "phi")
+        class_str = _val(study.data_classification)
+        class_ok = role_str == UserRole.ADMIN.value or class_str not in ("restricted", "phi")
         dimensions["data_classification"] = {
             "passed": class_ok,
-            "detail": f"Data classification: {study.data_classification.value}"
+            "detail": f"Data classification: {class_str}"
         }
 
         passed = all(d["passed"] for d in dimensions.values())
@@ -120,7 +138,7 @@ class ResearchService:
         if passed:
             explanation = (
                 f"Access GRANTED for {requester.full_name} to study '{study.name}' "
-                f"for purpose '{purpose.value}'. All 7 compliance dimensions satisfied: "
+                f"for purpose '{purpose_str}'. All 7 compliance dimensions satisfied: "
                 f"IRB approved, study active, role authorized, cohort accessible, "
                 f"purpose aligned, geographic scope compatible, data classification appropriate."
             )
@@ -128,7 +146,7 @@ class ResearchService:
             failed = [k for k, v in dimensions.items() if not v["passed"]]
             explanation = (
                 f"Access DENIED for {requester.full_name} to study '{study.name}' "
-                f"for purpose '{purpose.value}'. {len(failed)} dimension(s) failed: "
+                f"for purpose '{purpose_str}'. {len(failed)} dimension(s) failed: "
                 f"{', '.join(failed)}. {dimensions[failed[0]]['detail']}"
             )
 

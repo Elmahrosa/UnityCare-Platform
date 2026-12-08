@@ -1,6 +1,8 @@
-import time
+﻿import time
 from collections import defaultdict
-from fastapi import Request, HTTPException, status
+
+from fastapi import Request, status
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 
@@ -48,13 +50,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             if count == 1:
                 await redis_client.expire(redis_key, self.window_seconds + 1)
             if count > self.max_requests:
-                raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Rate limit exceeded")
+                return JSONResponse(status_code=status.HTTP_429_TOO_MANY_REQUESTS, content={"detail": "Rate limit exceeded"})
         else:
             self._prune()
             timestamps = self.requests[key]
             timestamps[:] = [t for t in timestamps if now - t < self.window_seconds]
             if len(timestamps) >= self.max_requests:
-                raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Rate limit exceeded")
+                return JSONResponse(status_code=status.HTTP_429_TOO_MANY_REQUESTS, content={"detail": "Rate limit exceeded"})
             timestamps.append(now)
 
         return await call_next(request)

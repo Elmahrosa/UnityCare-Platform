@@ -1,10 +1,18 @@
 from datetime import datetime, timedelta
-from sqlalchemy import select, desc, or_
+
+from sqlalchemy import desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.medical import VitalSigns, Appointment, AppointmentStatus, MedicalRecord, MedicalRecordVersion, IcdCode
+
+from app.models.medical import (
+    Appointment,
+    AppointmentStatus,
+    IcdCode,
+    MedicalRecord,
+    MedicalRecordVersion,
+    VitalSigns,
+)
 from app.models.user import User
-from app.utils.encryption import encrypt_phi, decrypt_phi
-from app.middleware.access_control import enforce_hospital
+from app.utils.encryption import decrypt_phi, encrypt_phi
 
 
 class AppointmentConflictError(ValueError):
@@ -36,7 +44,7 @@ class MedicalService:
         return list(result.scalars().all())
 
     async def create_appointment(self, hospital_id=None, **kwargs):
-        start = kwargs["scheduled_at"]
+        start = kwargs.pop("scheduled_at")
         if start.tzinfo is None:
             raise ValueError("scheduled_at must include a timezone")
         duration = kwargs.pop("duration_minutes", 30)
@@ -128,7 +136,7 @@ class MedicalService:
 
     @staticmethod
     def _record_snapshot(record):
-        return {key: getattr(record, key) for key in ("patient_id", "doctor_id", "hospital_id", "record_type", "title", "description", "icd_code", "icd_description", "data")}
+        return {key: (str(val) if hasattr(val := getattr(record, key), "hex") else val) for key in ("patient_id", "doctor_id", "hospital_id", "record_type", "title", "description", "icd_code", "icd_description", "data")}
 
     @staticmethod
     def _decrypt_record(record):

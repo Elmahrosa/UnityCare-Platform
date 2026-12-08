@@ -7,9 +7,6 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.config import settings
-from app.database import async_session, engine, init_db
-from app.models import research  # noqa: F401 — register research models
 from app.api.v1 import (
     admin_router,
     audit_router,
@@ -20,11 +17,14 @@ from app.api.v1 import (
     research_router,
     telemedicine_router,
 )
-from app.middleware.request_id import RequestIDMiddleware
+from app.config import settings
+from app.database import async_session, engine, init_db
 from app.middleware.logging import JSONLogMiddleware
-from app.middleware.rate_limit import RateLimitMiddleware
-from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.middleware.metrics import MetricsMiddleware, metrics_endpoint
+from app.middleware.rate_limit import RateLimitMiddleware
+from app.middleware.request_id import RequestIDMiddleware
+from app.middleware.security_headers import SecurityHeadersMiddleware
+from app.models import research  # noqa: F401 — register research models
 from app.services.teos_anchor import process_anchor_queue
 
 logger = logging.getLogger("unitycare")
@@ -48,7 +48,9 @@ async def lifespan(app: FastAPI):
     try:
         if settings.otel_exporter_otlp_endpoint:
             from opentelemetry import trace
-            from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+                OTLPSpanExporter,
+            )
             from opentelemetry.sdk.trace import TracerProvider
             from opentelemetry.sdk.trace.export import BatchSpanProcessor
 

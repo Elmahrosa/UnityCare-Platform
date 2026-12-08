@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+
 from pydantic import BaseModel
-from typing import Optional
+
 from app.models.consent import ConsentPurpose, ConsentStatus
 
 
@@ -9,8 +10,8 @@ class ConsentCreate(BaseModel):
     patient_id: uuid.UUID
     purpose: ConsentPurpose
     jurisdiction: str = "US"
-    expires_at: Optional[datetime] = None
-    consent_data: Optional[dict] = None
+    expires_at: datetime | None = None
+    consent_data: dict | None = None
 
 
 class ConsentResponse(BaseModel):
@@ -20,9 +21,9 @@ class ConsentResponse(BaseModel):
     status: ConsentStatus
     jurisdiction: str
     version: int
-    expires_at: Optional[datetime]
-    consent_data: Optional[dict]
-    signature_hash: Optional[str]
+    expires_at: datetime | None
+    consent_data: dict | None
+    signature_hash: str | None
     created_at: datetime
     updated_at: datetime
 
@@ -30,4 +31,17 @@ class ConsentResponse(BaseModel):
 
 
 class ConsentRevoke(BaseModel):
-    reason: Optional[str] = None
+    reason: str | None = None
+
+
+class ConsentVersionResponse(BaseModel):
+    id: uuid.UUID
+    consent_id: uuid.UUID
+    version: int
+    status: ConsentStatus
+    snapshot: dict
+    changed_by: uuid.UUID | None
+    changed_at: datetime
+
+    model_config = {"from_attributes": True}
+

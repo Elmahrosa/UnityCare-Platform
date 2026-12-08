@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
+
 from pydantic import BaseModel
-from typing import Optional
 
 
 class PatientCreate(BaseModel):
@@ -11,7 +11,7 @@ class PatientCreate(BaseModel):
 class PatientResponse(BaseModel):
     id: uuid.UUID
     fhir_id: str
-    user_id: Optional[uuid.UUID]
+    user_id: uuid.UUID | None
     fhir_resource: dict
     version_id: int
     is_active: bool

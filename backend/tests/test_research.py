@@ -1,15 +1,19 @@
 import uuid
-from datetime import datetime, timezone, timedelta
-import pytest
+from datetime import UTC, datetime, timedelta
+
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import User, UserRole
 from app.models.research import (
-    ResearchStudy, ResearchCohort, ResearchAccessLog,
-    IRBStatus, DataClassification, CohortType, AccessPurpose, ComplianceVerdict,
+    AccessPurpose,
+    CohortType,
+    ComplianceVerdict,
+    DataClassification,
+    IRBStatus,
+    ResearchCohort,
+    ResearchStudy,
 )
-from app.services.auth import AuthService
+from app.models.user import User
 from app.services.research import ResearchService
 
 
@@ -189,7 +193,7 @@ class TestResearchAccess:
         service = ResearchService(db_session)
         study = await service.create_study(**make_study_data(
             irb_status="approved",
-            irb_expiry_date=(datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+            irb_expiry_date=datetime.now(UTC) - timedelta(days=1),
         ))
         cohort = await service.create_cohort(**make_cohort_data(study.id))
         resp = await client.post(

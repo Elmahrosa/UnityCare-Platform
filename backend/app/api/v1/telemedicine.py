@@ -1,15 +1,22 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWTError
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.config import settings
 from app.database import get_db
-from app.middleware.auth import get_current_user, require_role
 from app.middleware.access_control import HospitalScope
-from app.models.medical import Appointment, TelemedicineSession, TelemedicineSignal, MedicalRecord
+from app.middleware.auth import get_current_user, require_role
+from app.models.medical import (
+    Appointment,
+    MedicalRecord,
+    TelemedicineSession,
+    TelemedicineSignal,
+)
 from app.models.user import User, UserRole
 from app.schemas.telemedicine import SignalMessage
 from app.services.audit import AuditService
@@ -56,7 +63,7 @@ async def create_room(appointment_id: uuid.UUID, current_user: User = Depends(re
         room = TelemedicineSession(hospital_id=appointment.hospital_id, appointment_id=appointment.id, room_id=room_id)
         db.add(room)
         await db.flush()
-    expires = datetime.now(timezone.utc) + timedelta(minutes=30)
+    expires = datetime.now(UTC) + timedelta(minutes=30)
     def issue(user_id, role):
         return jwt.encode({"sub": str(user_id), "role": role, "room": room_id, "type": "telemedicine", "exp": expires}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     await AuditService(db).log_event("telemedicine.room_created", "telemedicine_session", actor_id=current_user.id, resource_id=room_id)
@@ -113,6 +120,6 @@ async def attach_note(room_id: str, record_id: uuid.UUID, current_user: User = D
     if not record:
         raise HTTPException(status_code=404, detail="Clinical note not found for this patient and hospital")
     room.clinical_note_id = record_id
-    room.ended_at = datetime.now(timezone.utc)
+    room.ended_at = datetime.now(UTC)
     await AuditService(db).log_event("telemedicine.note_attached", "medical_record", actor_id=current_user.id, resource_id=str(record_id))
     return {"room_id": room_id, "clinical_note_id": str(record_id)}

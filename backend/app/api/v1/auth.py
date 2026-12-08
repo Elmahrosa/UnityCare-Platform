@@ -1,12 +1,22 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.database import get_db
-from app.services.auth import AuthService
-from app.services.audit import AuditService
-from app.schemas.user import UserCreate, UserResponse, LoginRequest, TokenResponse, MFAEnableRequest, MFAVerifyRequest, MFADisableRequest, MFASetupResponse
-from app.models.user import User, UserRole
-from app.models.consent import Consent, ConsentPurpose, ConsentStatus
 from app.middleware.auth import get_current_user
+from app.models.consent import Consent
+from app.models.user import User
+from app.schemas.user import (
+    LoginRequest,
+    MFADisableRequest,
+    MFAEnableRequest,
+    MFASetupResponse,
+    MFAVerifyRequest,
+    TokenResponse,
+    UserCreate,
+    UserResponse,
+)
+from app.services.audit import AuditService
+from app.services.auth import AuthService
 from app.utils.security import verify_password
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
