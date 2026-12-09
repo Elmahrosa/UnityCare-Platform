@@ -3,7 +3,8 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -77,7 +78,7 @@ async def create_room(appointment_id: uuid.UUID, current_user: User = Depends(re
 async def authorize_room(room_id: str, credentials: HTTPAuthorizationCredentials = Depends(bearer), current_user: User = Depends(get_current_user), hospital_id: HospitalScope = None, db: AsyncSession = Depends(get_db)):
     try:
         payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
-    except JWTError as exc:
+    except PyJWTError as exc:
         raise HTTPException(status_code=401, detail="Invalid room token") from exc
     if payload.get("type") != "telemedicine" or payload.get("room") != room_id or payload.get("sub") != str(current_user.id):
         raise HTTPException(status_code=403, detail="Room token is not valid for this user and room")
