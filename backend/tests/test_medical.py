@@ -3,7 +3,6 @@
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.medical import AppointmentStatus
 from app.models.user import User
 from app.services.medical import MedicalService
 

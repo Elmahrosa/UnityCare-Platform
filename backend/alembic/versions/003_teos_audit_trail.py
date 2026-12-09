@@ -3,9 +3,10 @@
 Revision ID: 003_teos_audit_trail
 Revises: 002_hospital_integrity
 """
-from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision = "003_teos_audit_trail"
 down_revision = "002_hospital_integrity"

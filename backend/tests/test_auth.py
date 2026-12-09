@@ -1,6 +1,6 @@
-import jwt
 from datetime import UTC, datetime, timedelta
 
+import jwt
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
