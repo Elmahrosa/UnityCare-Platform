@@ -1,7 +1,7 @@
+import jwt
 from datetime import UTC, datetime, timedelta
 
 from httpx import AsyncClient
-from jose import jwt
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -124,8 +124,7 @@ class TestAuthTokens:
     async def test_invalid_uuid_in_jwt_subject(self, db_session: AsyncSession, test_user: User):
         auth = AuthService(db_session)
         token = auth.create_access_token(test_user)
-        from jose import jwt
-
+        
         from app.config import settings
         bad_payload = {
             "sub": "not-a-uuid-at-all",

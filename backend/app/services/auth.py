@@ -2,7 +2,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pyotp
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -82,7 +83,7 @@ class AuthService:
                 return None
             result = await self.db.execute(select(User).where(User.id == user_uuid))
             return result.scalar_one_or_none()
-        except JWTError:
+        except PyJWTError:
             return None
 
     async def get_user_by_id(self, user_id: uuid.UUID) -> User | None:
