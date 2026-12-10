@@ -49,7 +49,7 @@ describe("LoginPage", () => {
     render(<LoginPage />);
 
     const emailInput = screen.getAllByRole("textbox")[0];
-    const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = document.querySelector("input[type=\"password\"]") as HTMLInputElement;
     await userEvent.type(emailInput, "test@test.com");
     await userEvent.type(passwordInput, "wrong");
     await userEvent.click(screen.getByRole("button", { name: "Sign In" }));
@@ -73,7 +73,7 @@ describe("LoginPage", () => {
     render(<LoginPage />);
 
     const emailInput = screen.getAllByRole("textbox")[0];
-    const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = document.querySelector("input[type=\"password\"]") as HTMLInputElement;
     await userEvent.type(emailInput, "test@test.com");
     await userEvent.type(passwordInput, "pass123");
     await userEvent.click(screen.getByRole("button", { name: "Sign In" }));

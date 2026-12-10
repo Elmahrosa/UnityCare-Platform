@@ -47,7 +47,7 @@ describe("RegisterPage", () => {
     render(<RegisterPage />);
 
     const emailInput = screen.getByRole("textbox");
-    const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = document.querySelector("input[type=\"password\"]") as HTMLInputElement;
     await userEvent.type(emailInput, "test@test.com");
     await userEvent.type(passwordInput, "password123");
     await userEvent.click(screen.getByRole("button", { name: "Create Account" }));
@@ -66,7 +66,7 @@ describe("RegisterPage", () => {
     render(<RegisterPage />);
 
     const emailInput = screen.getByRole("textbox");
-    const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement;
+    const passwordInput = document.querySelector("input[type=\"password\"]") as HTMLInputElement;
     await userEvent.type(emailInput, "newuser@test.com");
     await userEvent.type(passwordInput, "securePass123");
     await userEvent.click(screen.getByRole("button", { name: "Create Account" }));

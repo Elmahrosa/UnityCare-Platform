@@ -1,4 +1,4 @@
-import type { Translation } from './en';
+import type { Translation } from "./en";
 
 const ar: Translation = {
   nav: {
