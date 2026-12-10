@@ -3,7 +3,6 @@ from pydantic import ValidationError
 
 from app.config import Settings
 
-
 PRODUCTION_VALUES = {
     "environment": "production",
     "database_url": "postgresql+asyncpg://user:password@db.example.com/unitycare",

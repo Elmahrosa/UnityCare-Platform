@@ -48,7 +48,7 @@ export function useAuth() {
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
-    } catch {}
+    } catch { /* Ignore storage errors */ }
     localStorage.removeItem("unitycare_token");
     localStorage.removeItem("token");
     setState({ user: null, loading: false, error: null, isAuthenticated: false });
