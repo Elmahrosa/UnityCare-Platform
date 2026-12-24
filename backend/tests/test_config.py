@@ -40,7 +40,7 @@ def test_development_settings_keep_local_defaults():
     settings = Settings(_env_file=None, environment="development")
 
     assert settings.database_url.startswith("sqlite")
-    assert settings.cors_origins == ["*"]
+    assert settings.cors_origins == ["http://localhost:3000"]
 
 
 def test_staging_applies_production_validation():
