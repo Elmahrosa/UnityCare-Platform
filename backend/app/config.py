@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     redis_url: str | None = None
     rate_limit_per_minute: int = 120
-    cors_origins: list[str] = ["*"]
+    cors_origins: list[str] = ["http://localhost:3000"]
 
     jwt_secret: str = "dev-jwt-secret-change-me-in-production-32chars"
     jwt_algorithm: str = "HS256"
