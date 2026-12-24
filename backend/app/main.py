@@ -92,11 +92,16 @@ async def lifespan(app: FastAPI):
         await engine.dispose()
 
 
+_is_prod = settings.environment.strip().lower() in {'production', 'prod'}
+
 app = FastAPI(
     title="UnityCare — Healthcare Trust Infrastructure",
     description="Healthcare Identity, Consent, and Interoperability Platform — by Elmahrosa International",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
 )
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(JSONLogMiddleware)
@@ -150,6 +155,8 @@ async def version():
 
 @app.get("/metrics")
 async def metrics(request: Request):
+    if _is_prod:
+        return JSONResponse(status_code=404, content={"detail": "Not found"})
     return await metrics_endpoint(request)
 
 
