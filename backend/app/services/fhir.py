@@ -2,6 +2,7 @@ import uuid
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.models.patient import Patient
 from app.utils.encryption import transform_phi_fields
@@ -16,7 +17,10 @@ class FHIRService:
         patient = Patient(fhir_id=fhir_id, user_id=user_id, hospital_id=hospital_id, fhir_resource=transform_phi_fields(fhir_resource))
         self.db.add(patient)
         await self.db.flush()
-        patient.fhir_resource = transform_phi_fields(patient.fhir_resource, decrypt=True)
+        # Decrypt for the response without marking the row dirty. Assigning the
+        # decrypted dict back onto the ORM attribute would be flushed on commit
+        # and would store the record in clear text.
+        set_committed_value(patient, "fhir_resource", transform_phi_fields(patient.fhir_resource, decrypt=True))
         return patient
 
     async def get_patient(self, fhir_id: str, hospital_id=None) -> Patient | None:
@@ -26,7 +30,7 @@ class FHIRService:
         result = await self.db.execute(stmt)
         patient = result.scalar_one_or_none()
         if patient:
-            patient.fhir_resource = transform_phi_fields(patient.fhir_resource, decrypt=True)
+            set_committed_value(patient, "fhir_resource", transform_phi_fields(patient.fhir_resource, decrypt=True))
         return patient
 
     async def get_patient_by_uuid(self, patient_id: uuid.UUID, hospital_id=None) -> Patient | None:
@@ -46,7 +50,7 @@ class FHIRService:
         patient.fhir_resource = transform_phi_fields(fhir_resource)
         patient.version_id += 1
         await self.db.flush()
-        patient.fhir_resource = transform_phi_fields(patient.fhir_resource, decrypt=True)
+        set_committed_value(patient, "fhir_resource", transform_phi_fields(patient.fhir_resource, decrypt=True))
         return patient
 
     async def delete_patient(self, fhir_id: str, hospital_id=None) -> bool:
@@ -66,5 +70,5 @@ class FHIRService:
         result = await self.db.execute(stmt.offset(skip).limit(limit))
         patients = list(result.scalars().all())
         for patient in patients:
-            patient.fhir_resource = transform_phi_fields(patient.fhir_resource, decrypt=True)
+            set_committed_value(patient, "fhir_resource", transform_phi_fields(patient.fhir_resource, decrypt=True))
         return patients

@@ -3,7 +3,17 @@ from cryptography.fernet import Fernet, InvalidToken
 from app.config import settings
 
 _PREFIX = "fernet:v1:"
-_PHI_KEYS = {"nationalid", "ssn", "phone", "telecom", "address", "clinicalnotes", "notes", "diagnosis", "diagnoses", "description", "text"}
+# Field names whose value is protected health information. Matched on the
+# normalized key (lower case, alphanumerics only), so "birthDate" matches
+# "birthdate" and "nationalId" matches "nationalid".
+_PHI_KEYS = {
+    "nationalid", "ssn", "phone", "telecom", "email", "address",
+    "clinicalnotes", "notes", "diagnosis", "diagnoses", "description", "text",
+    "name", "family", "given", "birthdate", "line", "city", "postalcode",
+}
+# FHIR nests the sensitive string one level down for these keys, so the child
+# field "value" is protected only when its parent key is one of them.
+_PHI_VALUE_PARENTS = {"telecom", "identifier", "contact", "address"}
 
 
 def _fernet() -> Fernet:
@@ -38,17 +48,33 @@ def decrypt_phi(value: str | None) -> str | None:
         return value
 
 
-def transform_phi_fields(value, *, decrypt=False):
-    """Recursively transform sensitive FHIR JSON fields without altering structure."""
+def _normalize(key: str) -> str:
+    return "".join(ch for ch in key.lower() if ch.isalnum())
+
+
+def transform_phi_fields(value, *, decrypt=False, _parent=None):
+    """Recursively transform sensitive FHIR JSON fields without altering structure.
+
+    Handles three shapes: a protected string, a protected list of strings (FHIR
+    "given" and "line"), and a protected object whose sensitive value sits in a
+    child "value" field (FHIR "telecom" and "identifier").
+    """
     if isinstance(value, dict):
         transformed = {}
         for key, item in value.items():
-            normalized = "".join(ch for ch in key.lower() if ch.isalnum())
-            if normalized in _PHI_KEYS and isinstance(item, str):
+            normalized = _normalize(key)
+            protected = normalized in _PHI_KEYS or (
+                normalized == "value" and _parent in _PHI_VALUE_PARENTS
+            )
+            if protected and isinstance(item, str):
                 transformed[key] = decrypt_phi(item) if decrypt else encrypt_phi(item)
+            elif isinstance(item, (dict, list)):
+                transformed[key] = transform_phi_fields(item, decrypt=decrypt, _parent=normalized)
             else:
-                transformed[key] = transform_phi_fields(item, decrypt=decrypt)
+                transformed[key] = item
         return transformed
     if isinstance(value, list):
-        return [transform_phi_fields(item, decrypt=decrypt) for item in value]
+        return [transform_phi_fields(item, decrypt=decrypt, _parent=_parent) for item in value]
+    if isinstance(value, str) and _parent in _PHI_KEYS:
+        return decrypt_phi(value) if decrypt else encrypt_phi(value)
     return value

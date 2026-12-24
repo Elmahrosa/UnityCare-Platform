@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.middleware.access_control import get_hospital_scope, get_patient_scope
 from app.middleware.auth import require_role
+from app.models.consent import ConsentPurpose
 from app.models.user import User, UserRole
 from app.schemas.medical import (
     AppointmentCreate,
@@ -20,6 +21,7 @@ from app.schemas.medical import (
     VitalSignsResponse,
 )
 from app.services.audit import AuditService
+from app.services.consent_gate import consent_purpose, require_consent
 from app.services.medical import AppointmentConflictError, MedicalService
 
 router = APIRouter(tags=["Medical"])
@@ -29,16 +31,18 @@ CLINICAL_READ = (*STAFF, UserRole.PATIENT)
 
 
 @router.get("/iot/{user_id}/vitals", response_model=VitalSignsResponse | None)
-async def get_latest_vitals(user_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_latest_vitals(user_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     if patient_scope and user_id != patient_scope:
         raise HTTPException(status_code=403, detail="Access denied")
+    await require_consent(db, patient_user_id=user_id, purpose=purpose, actor=current_user, resource_type="vitals", resource_id=str(user_id))
     return await MedicalService(db).get_latest_vitals(user_id, hospital_id)
 
 
 @router.get("/iot/{user_id}/vitals/history", response_model=list[VitalSignsResponse])
-async def get_vitals_history(user_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_vitals_history(user_id: uuid.UUID, limit: int = Query(20, ge=1, le=100), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     if patient_scope and user_id != patient_scope:
         raise HTTPException(status_code=403, detail="Access denied")
+    await require_consent(db, patient_user_id=user_id, purpose=purpose, actor=current_user, resource_type="vitals", resource_id=str(user_id))
     return await MedicalService(db).get_vitals_history(user_id, limit=limit, hospital_id=hospital_id)
 
 
@@ -62,10 +66,11 @@ async def create_appointment(data: AppointmentCreate, db: AsyncSession = Depends
 
 
 @router.get("/appointments/{appointment_id}", response_model=AppointmentResponse)
-async def get_appointment(appointment_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_appointment(appointment_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     apt = await MedicalService(db).get_appointment(appointment_id, hospital_id)
     if not apt or patient_scope and apt.patient_id != patient_scope:
         raise HTTPException(status_code=404, detail="Appointment not found")
+    await require_consent(db, patient_user_id=apt.patient_id, purpose=purpose, actor=current_user, resource_type="appointment", resource_id=str(apt.id))
     return apt
 
 
@@ -87,9 +92,10 @@ async def get_doctor_appointments(doctor_id: uuid.UUID, skip: int = Query(0, ge=
 
 
 @router.get("/appointments/patient/{patient_id}", response_model=list[AppointmentResponse])
-async def get_patient_appointments(patient_id: uuid.UUID, skip: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_patient_appointments(patient_id: uuid.UUID, skip: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     if patient_scope and patient_id != patient_scope:
         raise HTTPException(status_code=403, detail="Access denied")
+    await require_consent(db, patient_user_id=patient_id, purpose=purpose, actor=current_user, resource_type="appointment", resource_id=str(patient_id))
     return await MedicalService(db).get_appointments_by_patient(patient_id, skip, limit, hospital_id)
 
 
@@ -110,18 +116,20 @@ async def create_medical_record(data: MedicalRecordCreate, db: AsyncSession = De
 
 
 @router.get("/records/{record_id}", response_model=MedicalRecordResponse)
-async def get_medical_record(record_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_medical_record(record_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     record = await MedicalService(db).get_medical_record(record_id, hospital_id)
     if not record or patient_scope and record.patient_id != patient_scope:
         raise HTTPException(status_code=404, detail="Medical record not found")
+    await require_consent(db, patient_user_id=record.patient_id, purpose=purpose, actor=current_user, resource_type="medical_record", resource_id=str(record.id))
     await AuditService(db).log_event("record.read", "medical_record", resource_id=str(record.id), actor_id=current_user.id)
     return record
 
 
 @router.get("/records/patient/{patient_id}", response_model=list[MedicalRecordResponse])
-async def get_patient_records(patient_id: uuid.UUID, skip: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None):
+async def get_patient_records(patient_id: uuid.UUID, skip: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200), db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(*CLINICAL_READ)), patient_scope: uuid.UUID | None = Depends(get_patient_scope), hospital_id: HospitalScope = None, purpose: ConsentPurpose = Depends(consent_purpose)):
     if patient_scope and patient_id != patient_scope:
         raise HTTPException(status_code=403, detail="Access denied")
+    await require_consent(db, patient_user_id=patient_id, purpose=purpose, actor=current_user, resource_type="medical_record", resource_id=str(patient_id))
     records = await MedicalService(db).get_records_by_patient(patient_id, skip, limit, hospital_id)
     await AuditService(db).log_event("record.list_read", "medical_record", actor_id=current_user.id, details={"patient_id": str(patient_id)})
     return records

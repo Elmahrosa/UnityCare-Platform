@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { mockConsents, mockVitals } from "@/lib/mock-data";
+import { DEMO_MODE, mockConsents, mockVitals } from "@/lib/mock-data";
 import { DashboardSkeleton } from "@/components/shared/Skeleton";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -18,7 +18,7 @@ function fetchJson<T>(url: string, headers: Record<string, string>): Promise<T> 
 }
 
 export default function PatientDashboard() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [consents, setConsents] = useState<Consent[]>([]);
   const [vitalSigns, setVitalSigns] = useState<VitalSigns | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,8 +26,12 @@ export default function PatientDashboard() {
   useEffect(() => {
     const token = localStorage.getItem("unitycare_token");
     if (!token) {
-      setConsents(mockConsents as Consent[]);
-      setVitalSigns(mockVitals["a1b2c3d4"] as VitalSigns);
+      if (DEMO_MODE) {
+        setConsents(mockConsents as Consent[]);
+        setVitalSigns(mockVitals["a1b2c3d4"] as VitalSigns);
+      } else {
+        window.location.href = `/${locale}/login`;
+      }
       setLoading(false);
       return;
     }
@@ -37,8 +41,8 @@ export default function PatientDashboard() {
     fetchJson<{ id: string }>(`${API}/admin/users/me`, headers)
       .then((u) =>
         Promise.all([
-          fetchJson<Consent[]>(`${API}/consent/patient/${u.id}`, headers).catch(() => mockConsents),
-          fetchJson<VitalSigns>(`${API}/iot/${u.id}/vitals`, headers).catch(() => mockVitals["a1b2c3d4"] ?? null),
+          fetchJson<Consent[]>(`${API}/consent/patient/${u.id}`, headers).catch(() => (DEMO_MODE ? mockConsents : [])),
+          fetchJson<VitalSigns>(`${API}/iot/${u.id}/vitals`, headers).catch(() => (DEMO_MODE ? mockVitals["a1b2c3d4"] ?? null : null)),
         ])
       )
       .then(([consentData, vitalsData]) => {
@@ -46,11 +50,11 @@ export default function PatientDashboard() {
         setVitalSigns(vitalsData);
       })
       .catch(() => {
-        setConsents(mockConsents as Consent[]);
-        setVitalSigns(mockVitals["a1b2c3d4"] as VitalSigns);
+        setConsents(DEMO_MODE ? (mockConsents as Consent[]) : []);
+        setVitalSigns(DEMO_MODE ? (mockVitals["a1b2c3d4"] as VitalSigns) : null);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [locale]);
 
   if (loading) return <DashboardSkeleton />;
 

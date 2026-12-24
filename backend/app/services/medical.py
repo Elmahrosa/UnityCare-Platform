@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.models.medical import (
     Appointment,
@@ -140,12 +141,24 @@ class MedicalService:
 
     @staticmethod
     def _decrypt_record(record):
-        record.title = decrypt_phi(record.title)
-        record.description = decrypt_phi(record.description)
-        record.icd_description = decrypt_phi(record.icd_description)
-        if record.data and isinstance(record.data, dict) and set(record.data) == {"_encrypted"}:
-            import json
-            record.data = json.loads(decrypt_phi(record.data["_encrypted"]))
+        """Decrypt for the response without marking the row dirty.
+
+        Assigning the decrypted values onto the ORM attributes would be flushed
+        on commit and would store the record in clear text.
+        """
+        if record is None:
+            return None
+        import json
+        data = record.data
+        if data and isinstance(data, dict) and set(data) == {"_encrypted"}:
+            data = json.loads(decrypt_phi(data["_encrypted"]))
+        for field, value in (
+            ("title", decrypt_phi(record.title)),
+            ("description", decrypt_phi(record.description)),
+            ("icd_description", decrypt_phi(record.icd_description)),
+            ("data", data),
+        ):
+            set_committed_value(record, field, value)
         return record
 
     async def create_medical_record(self, hospital_id=None, changed_by=None, **kwargs):

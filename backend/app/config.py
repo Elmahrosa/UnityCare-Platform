@@ -26,6 +26,32 @@ class Settings(BaseSettings):
     teos_rpc_url: str | None = None
     otel_exporter_otlp_endpoint: str | None = None
 
+    # === Offline licence (Ed25519, no network) ===
+    # Path to the signed .licence file installed on this deployment.
+    licence_file: str | None = None
+    # Base64 raw Ed25519 public key that signed licences are checked against.
+    licence_public_key: str | None = None
+    # Force licence verification outside production/staging (tests, demos).
+    # Unset (None) means "enforce in production/staging only"; an explicit
+    # false turns enforcement off even in production (hosted/SaaS builds).
+    licence_enforce: bool | None = None
+    # Days a deployment keeps running after expiry, so a hospital never goes
+    # dark over a billing dispute.
+    licence_grace_days: int = 30
+    # How often the running deployment re-checks its licence.
+    licence_check_interval_seconds: int = 86400
+    # Shown in licence failure messages so an administrator knows where to send
+    # the deployment fingerprint.
+    licence_support_contact: str = ""
+
+    # WebRTC ICE servers for telemedicine rooms. A public STUN server is enough
+    # for most networks; set TURN for hospitals behind symmetric NAT or a strict
+    # outbound firewall, otherwise video will connect on some networks only.
+    stun_url: str = "stun:stun.l.google.com:19302"
+    turn_url: str | None = None
+    turn_username: str | None = None
+    turn_credential: str | None = None
+
     @model_validator(mode="after")
     def validate_production_settings(self):
         environment = self.environment.strip().lower()

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
-import { mockUsers, mockAuditEvents } from "@/lib/mock-data";
+import { DEMO_MODE, mockUsers, mockAuditEvents } from "@/lib/mock-data";
 import { Skeleton } from "@/components/shared/Skeleton";
 
 interface AdminUser {
@@ -41,8 +41,12 @@ export default function AdminDashboard() {
     setLoading(true);
     const token = localStorage.getItem("unitycare_token");
     if (!token) {
-      setUsers(mockUsers);
-      setAuditEvents(mockAuditEvents);
+      if (DEMO_MODE) {
+        setUsers(mockUsers);
+        setAuditEvents(mockAuditEvents);
+      } else {
+        window.location.href = `/${locale}/login`;
+      }
       setLoading(false);
       return;
     }
@@ -51,16 +55,16 @@ export default function AdminDashboard() {
       fetch(`${API}/admin/users`, { headers })
         .then((r) => r.json())
         .then(setUsers)
-        .catch(() => setUsers(mockUsers))
+        .catch(() => setUsers(DEMO_MODE ? mockUsers : []))
         .finally(() => setLoading(false));
     } else {
       fetch(`${API}/audit/events?limit=50`, { headers })
         .then((r) => r.json())
         .then((d) => setAuditEvents(d.events || d || []))
-        .catch(() => setAuditEvents(mockAuditEvents))
+        .catch(() => setAuditEvents(DEMO_MODE ? mockAuditEvents : []))
         .finally(() => setLoading(false));
     }
-  }, [tab]);
+  }, [tab, locale]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">

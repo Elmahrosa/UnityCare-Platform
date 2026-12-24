@@ -60,3 +60,5 @@ modules/hospital-core/
 # IDE cache
 .eslintcache
 .jest-*/
+.vercel
+.env*

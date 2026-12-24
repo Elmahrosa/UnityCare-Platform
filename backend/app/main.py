@@ -12,6 +12,7 @@ from app.api.v1 import (
     audit_router,
     auth_router,
     consents_router,
+    licence_router,
     medical_router,
     patients_router,
     research_router,
@@ -24,7 +25,8 @@ from app.middleware.metrics import MetricsMiddleware, metrics_endpoint
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
-from app.models import research  # noqa: F401 — register research models
+from app.models import research  # noqa: F401 - register research models
+from app.services import licensing
 from app.services.teos_anchor import process_anchor_queue
 
 logger = logging.getLogger("unitycare")
@@ -43,8 +45,28 @@ async def _anchor_worker():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await init_db()
+    # A database outage must not stop the ASGI app from starting: /health and
+    # /ready then report 503 instead of every route (including /status) 500ing,
+    # and the traceback lands in the logs.
+    try:
+        await init_db()
+    except Exception:
+        logger.exception("Database initialization failed; starting in degraded mode")
+    # Offline licence check. Refuses to start outside the grace period; the
+    # result, including a pass, is written to the audit log. A database outage
+    # must not turn this into a hard crash, or degraded mode never happens.
+    try:
+        await licensing.verify_at_startup(async_session)
+    except licensing.LicenceError:
+        raise
+    except Exception:
+        logger.exception("Licence check could not run; starting in degraded mode")
     worker = asyncio.create_task(_anchor_worker(), name="teos-anchor-worker") if settings.teos_rpc_url else None
+    licence_worker = (
+        asyncio.create_task(licensing.run_daily_checks(async_session), name="licence-check-worker")
+        if licensing.enforcement_enabled(settings)
+        else None
+    )
     try:
         if settings.otel_exporter_otlp_endpoint:
             from opentelemetry import trace
@@ -63,6 +85,10 @@ async def lifespan(app: FastAPI):
             worker.cancel()
             with suppress(asyncio.CancelledError):
                 await worker
+        if licence_worker:
+            licence_worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await licence_worker
         await engine.dispose()
 
 
@@ -81,7 +107,7 @@ app.add_middleware(RateLimitMiddleware, max_requests=settings.rate_limit_per_min
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(MetricsMiddleware)
 
-for router in (auth_router, patients_router, consents_router, audit_router, admin_router, medical_router, research_router, telemedicine_router):
+for router in (auth_router, patients_router, consents_router, audit_router, admin_router, medical_router, research_router, telemedicine_router, licence_router):
     app.include_router(router, prefix="/api/v1")
 
 

@@ -1,0 +1,7 @@
+﻿tunnel: <TUNNEL-UUID>
+credentials-file: C:\Users\<WINDOWS_USER>\.cloudflared\<TUNNEL-UUID>.json
+
+ingress:
+  - hostname: api.example.org
+    service: http://127.0.0.1:8000
+  - service: http_status:404

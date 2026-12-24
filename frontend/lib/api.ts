@@ -149,10 +149,6 @@ function mockFallback<T>(method: string, path: string, body?: unknown): T {
     return mockAuditEvents as T;
   }
 
-  if (method === "GET" && path === "/audit/verify") {
-    return { chain_valid: true } as T;
-  }
-
   return [] as T;
 }
 

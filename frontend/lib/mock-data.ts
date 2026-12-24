@@ -1,5 +1,6 @@
-// Toggle demo mode: enables mock data fallback when API is unreachable
-export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true" || process.env.NODE_ENV === "development";
+// Demo mode is opt-in only: NEXT_PUBLIC_DEMO_MODE must be set to "true" at
+// build time. A normal development or production build never serves mock data.
+export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export const mockUser = {
   id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",

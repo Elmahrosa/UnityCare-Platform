@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.middleware.auth import get_current_user
 from app.models.consent import Consent
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.user import (
     LoginRequest,
     MFADisableRequest,
@@ -26,11 +26,13 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
     auth = AuthService(db)
     try:
+        # Role is never taken from the request body: self-registration always
+        # creates a PATIENT. Staff roles are assigned by an administrator.
         user = await auth.register(
             email=data.email,
             password=data.password,
             full_name=data.full_name,
-            role=data.role,
+            role=UserRole.PATIENT,
             locale=data.locale,
         )
     except ValueError as e:
