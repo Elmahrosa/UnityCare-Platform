@@ -106,6 +106,7 @@ async def request_access(
             cohort_id=data.cohort_id,
             purpose=data.purpose,
             requester=current_user,
+            jurisdiction=data.jurisdiction,
         )
     except ValueError as e:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(e))

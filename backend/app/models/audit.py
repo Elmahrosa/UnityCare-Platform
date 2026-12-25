@@ -2,7 +2,6 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import (
-    JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
@@ -11,26 +10,26 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-
-PORTABLE_JSON = JSON().with_variant(JSONB(), "postgresql")
+from app.models.types import BIGINT_PK, PORTABLE_JSON
 
 
 class AuditEvent(Base):
     """Legacy compatibility event table. New entries belong in AuditLog."""
     __tablename__ = "audit_events"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(BIGINT_PK, primary_key=True, autoincrement=True)
     event_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), unique=True, nullable=False, default=uuid.uuid4, index=True)
     actor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     actor_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     action: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     resource_type: Mapped[str] = mapped_column(String(50), nullable=False)
     resource_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    details: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    details: Mapped[dict | None] = mapped_column(PORTABLE_JSON, nullable=True)
     ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
     previous_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
     event_hash: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
@@ -44,6 +43,12 @@ class AuditLog(Base):
         Index("ix_audit_logs_timestamp", "timestamp"),
         Index("ix_audit_logs_actor_id", "actor_id"),
         Index("ix_audit_logs_resource", "resource_type", "resource_id"),
+        Index(
+            "uq_audit_logs_hospital_sequence",
+            text("COALESCE(hospital_id, '00000000-0000-0000-0000-000000000000'::uuid)"),
+            "sequence_num",
+            unique=True,
+        ).ddl_if(dialect="postgresql"),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     sequence_num: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -72,7 +77,10 @@ class AuditLog(Base):
 
 class TeosAnchorReceipt(Base):
     __tablename__ = "teos_anchor_receipts"
-    __table_args__ = (CheckConstraint("status IN ('PENDING','ANCHORED','FAILED','RETRYING')", name="ck_teos_receipt_status"),)
+    __table_args__ = (
+        CheckConstraint("status IN ('PENDING','ANCHORED','FAILED','RETRYING')", name="ck_teos_receipt_status"),
+        Index("ix_teos_receipts_due", "status", "next_retry_at"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     audit_log_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("audit_logs.id", ondelete="RESTRICT"), nullable=False, unique=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="PENDING")

@@ -1,10 +1,11 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.consent import Consent, ConsentPurpose, ConsentStatus, ConsentVersion
+from app.models.patient import Patient
 from app.services.audit import AuditService
 from app.utils.hashing import compute_consent_hash
 
@@ -22,9 +23,11 @@ class ConsentService:
         expires_at: datetime | None = None,
         consent_data: dict | None = None,
         granted_by: uuid.UUID | None = None,
+        patient_profile_id: uuid.UUID | None = None,
     ) -> Consent:
         consent = Consent(
             patient_id=patient_id,
+            patient_profile_id=patient_profile_id,
             purpose=purpose,
             jurisdiction=jurisdiction,
             expires_at=expires_at,
@@ -44,6 +47,7 @@ class ConsentService:
                 "jurisdiction": jurisdiction,
                 "data": consent_data,
                 "expires_at": expires_at.isoformat() if expires_at else None,
+                "patient_profile_id": str(patient_profile_id) if patient_profile_id else None,
             },
             changed_by=granted_by,
         )
@@ -63,8 +67,11 @@ class ConsentService:
         return result.scalar_one_or_none()
 
     async def get_patient_consents(self, patient_id: uuid.UUID) -> list[Consent]:
+        profile_ids = select(Patient.id).where(Patient.user_id == patient_id)
         result = await self.db.execute(
-            select(Consent).where(Consent.patient_id == patient_id).order_by(desc(Consent.created_at))
+            select(Consent)
+            .where(or_(Consent.patient_id == patient_id, Consent.patient_profile_id.in_(profile_ids)))
+            .order_by(desc(Consent.created_at))
         )
         return list(result.scalars().all())
 

@@ -27,7 +27,7 @@ UnityCare is built on three foundational security principles:
 | **Token transport** | `Authorization: Bearer <token>` via FastAPI `HTTPBearer` |
 | **Password hashing** | bcrypt with cost factor 12 (`bcrypt.gensalt(12)`) |
 | **Account lockout** | 5 failed login attempts triggers a 15-minute lock (`locked_until` field) |
-| **MFA readiness** | `mfa_enabled` and `mfa_secret` columns exist on the `User` model; `MFAEnableRequest` and `MFAVerifyRequest` Pydantic schemas are defined |
+| **MFA (optional)** | `mfa_enabled` and `mfa_secret` columns exist on the `User` model; TOTP setup/enable/disable/verify endpoints exist. **MFA is optional**: `POST /api/v1/auth/login` issues tokens on password alone so staff can enroll, while `require_role` blocks protected `ADMIN`/`PROVIDER` endpoints while `mfa_enabled` is false (HTTP 403). |
 | **Session management** | `sessions` table stores refresh token hashes with device info and IP; sessions can be invalidated server-side |
 
 Source: `backend/app/services/auth.py`, `backend/app/utils/security.py`, `backend/app/models/user.py`

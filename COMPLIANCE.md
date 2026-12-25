@@ -29,7 +29,7 @@
 
 | Requirement | UnityCare Implementation | Status |
 |---|---|---|
-| **Authentication** — Verify persons accessing PHI | bcrypt password hashing (12 rounds) (`utils/security.py`); JWT access tokens (15 min TTL) + refresh tokens (7 day rotation); MFA scaffold present (`mfa_enabled` + `mfa_secret` on User model); OIDC client ID/secret configuration available | ✅ Implemented |
+| **Authentication** — Verify persons accessing PHI | bcrypt password hashing (12 rounds) (`utils/security.py`); JWT access tokens (15 min TTL) + refresh tokens (7 day rotation); optional TOTP MFA (`mfa_enabled` + `mfa_secret`): login is password-only to permit enrollment, protected admin/provider endpoints require `mfa_enabled`; OIDC client ID/secret configuration available | ⚠️ Partial (MFA optional) |
 | **Encryption** — Data at rest and in transit | TLS termination at edge; bcrypt for passwords; JWT signed with HS256; encryption key in config (`config.py:encryption_key`) ready for field-level encryption; PostgreSQL transparent data encryption at infrastructure level | ✅ Implemented |
 | **Audit Trails** — Electronic PHI access logging | Every `patient.*`, `consent.*`, `appointment.*`, `record.*`, and `user.*` event is logged with actor ID, IP address, resource ID, and timestamp; events filterable by action, resource type, and actor | ✅ Implemented |
 

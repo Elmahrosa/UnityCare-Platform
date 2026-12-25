@@ -1,4 +1,5 @@
-﻿import uuid
+﻿import re
+import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import select
@@ -7,6 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.research import (
     AccessPurpose,
+    CohortType,
     ComplianceVerdict,
     IRBStatus,
     ResearchAccessLog,
@@ -15,9 +17,67 @@ from app.models.research import (
 )
 from app.models.user import User, UserRole
 
+_EU_EEA = frozenset({
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
+    "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
+    "SI", "ES", "SE", "IS", "LI", "NO",
+})
+_GLOBAL_TOKENS = frozenset({"GLOBAL", "WORLDWIDE", "ALL", "*"})
+_DEFAULT_JURISDICTION = "US"
+
 
 def _val(v):
     return v.value if hasattr(v, "value") else v
+
+
+def _allowed_jurisdictions(scope: str | None) -> set[str] | None:
+    """Parse a study's geographic scope into allowed country codes.
+
+    ``None`` means unrestricted (global). An unrecognised token fails closed so
+    a typo in a study's scope cannot silently grant cross-border access.
+    """
+    if not scope or not scope.strip():
+        return None
+    tokens = {t.strip().upper() for t in re.split(r"[,;\s]+", scope) if t.strip()}
+    if tokens & _GLOBAL_TOKENS:
+        return None
+    allowed: set[str] = set()
+    for token in tokens:
+        if token in ("EU", "EEA", "EUROPE", "EU/EEA"):
+            allowed |= _EU_EEA
+        elif token in ("US", "USA"):
+            allowed.add("US")
+        elif token in ("UK", "GB"):
+            allowed.add("GB")
+        elif re.fullmatch(r"[A-Z]{2}", token):
+            allowed.add(token)
+        else:
+            return set()
+    return allowed
+
+
+def _requester_jurisdictions(requester: User, jurisdiction: str | None = None) -> set[str]:
+    """Resolve a requester's jurisdiction from an explicit value or locale tag.
+
+    An explicit jurisdiction must be a known country/region code (fails closed
+    otherwise). A bare language locale (e.g. ``en``) carries no country, so it
+    resolves to the platform's default jurisdiction (``US``), matching the
+    default on ``ResearchStudyCreate.geographic_scope`` and
+    ``Consent.jurisdiction``; a regional locale (e.g. ``de-DE``) uses its region.
+    """
+    if jurisdiction is not None:
+        raw = jurisdiction.strip().upper()
+        if raw in ("EU", "EEA", "EUROPE"):
+            return _EU_EEA | {"EU", "EEA"}
+        for part in re.split(r"[-_]", raw):
+            if re.fullmatch(r"[A-Z]{2}", part):
+                return {part}
+        return set()
+    parts = re.split(r"[-_]", (requester.locale or "").strip().upper())
+    for part in parts[1:]:
+        if re.fullmatch(r"[A-Z]{2}", part):
+            return {part}
+    return {_DEFAULT_JURISDICTION}
 
 
 class ResearchService:
@@ -72,6 +132,7 @@ class ResearchService:
         cohort: ResearchCohort | None,
         requester: User,
         purpose: AccessPurpose,
+        jurisdiction: str | None = None,
     ) -> tuple[ComplianceVerdict, str, dict]:
         dimensions = {}
 
@@ -105,10 +166,19 @@ class ResearchService:
         cohort_detail = "No cohort restriction"
         if cohort:
             ctype_str = _val(cohort.cohort_type)
-            if ctype_str == "blinded" and purpose_str == AccessPurpose.RESEARCH.value:
-                cohort_ok = True
-            cohort_ok = cohort.is_active
-            cohort_detail = f"Cohort '{cohort.name}' is {'active' if cohort_ok else 'inactive'}, type={ctype_str}"
+            cohort_ok = bool(cohort.is_active)
+            blinded_restricted = ctype_str == CohortType.BLINDED.value and purpose_str in (
+                AccessPurpose.RESEARCH.value,
+                AccessPurpose.COLLABORATION.value,
+            )
+            if blinded_restricted:
+                cohort_ok = False
+                cohort_detail = (
+                    f"Cohort '{cohort.name}' is blinded; {purpose_str} access is not permitted "
+                    f"(only audit or quality assurance may inspect a blinded cohort)"
+                )
+            else:
+                cohort_detail = f"Cohort '{cohort.name}' is {'active' if cohort_ok else 'inactive'}, type={ctype_str}"
         dimensions["cohort_scope"] = {"passed": cohort_ok, "detail": cohort_detail}
 
         # Dimension 5: Purpose alignment
@@ -121,8 +191,19 @@ class ResearchService:
         }
 
         # Dimension 6: Geographic scope
-        geo_ok = True
-        dimensions["geographic_scope"] = {"passed": geo_ok, "detail": f"Geographic scope: {study.geographic_scope or 'global'}"}
+        allowed = _allowed_jurisdictions(study.geographic_scope)
+        requester_regions = _requester_jurisdictions(requester, jurisdiction)
+        if allowed is None:
+            geo_ok = True
+            geo_detail = f"Geographic scope: unrestricted ({study.geographic_scope or 'global'})"
+        else:
+            geo_ok = bool(requester_regions & allowed)
+            geo_detail = (
+                f"Geographic scope: study permits {study.geographic_scope}; "
+                f"requester jurisdiction {', '.join(sorted(requester_regions))} "
+                f"{'is permitted' if geo_ok else 'is not permitted'}"
+            )
+        dimensions["geographic_scope"] = {"passed": geo_ok, "detail": geo_detail}
 
         # Dimension 7: Data classification
         class_str = _val(study.data_classification)
@@ -158,6 +239,7 @@ class ResearchService:
         cohort_id: uuid.UUID | None,
         purpose: AccessPurpose,
         requester: User,
+        jurisdiction: str | None = None,
     ) -> ResearchAccessLog:
         study = await self.get_study(study_id)
         if not study:
@@ -169,7 +251,9 @@ class ResearchService:
             if not cohort:
                 raise ValueError("Cohort not found")
 
-        verdict, explanation, dimensions = self.evaluate_compliance(study, cohort, requester, purpose)
+        verdict, explanation, dimensions = self.evaluate_compliance(
+            study, cohort, requester, purpose, jurisdiction=jurisdiction
+        )
 
         log = ResearchAccessLog(
             study_id=study_id,

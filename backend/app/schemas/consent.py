@@ -8,6 +8,7 @@ from app.models.consent import ConsentPurpose, ConsentStatus
 
 class ConsentCreate(BaseModel):
     patient_id: uuid.UUID
+    patient_profile_id: uuid.UUID | None = None
     purpose: ConsentPurpose
     jurisdiction: str = "US"
     expires_at: datetime | None = None
@@ -17,6 +18,7 @@ class ConsentCreate(BaseModel):
 class ConsentResponse(BaseModel):
     id: uuid.UUID
     patient_id: uuid.UUID
+    patient_profile_id: uuid.UUID | None = None
     purpose: ConsentPurpose
     status: ConsentStatus
     jurisdiction: str

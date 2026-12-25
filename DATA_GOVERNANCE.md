@@ -217,7 +217,7 @@ All patient rights requests are logged to the audit ledger with a unique event I
 | Layer | Mechanism |
 |-------|-----------|
 | Authentication | JWT (15-min access token + 7-day refresh token with rotation); bcrypt (cost factor 12) |
-| MFA | TOTP scaffold implemented; activation pending UI completion |
+| MFA | Optional TOTP: `/login` issues password-only tokens for enrollment; protected admin/provider endpoints require `mfa_enabled` |
 | Authorisation | Role-Based Access Control — 4 roles: `patient`, `provider`, `admin`, `auditor` |
 | Session Management | Token blacklist on logout; account lockout after configurable failed attempts |
 

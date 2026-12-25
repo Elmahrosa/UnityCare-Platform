@@ -71,6 +71,7 @@ class AccessRequest(BaseModel):
     study_id: uuid.UUID
     cohort_id: uuid.UUID | None = None
     purpose: AccessPurpose
+    jurisdiction: str | None = None
 
 
 class AccessLogResponse(BaseModel):

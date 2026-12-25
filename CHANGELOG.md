@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial production release of consolidated UnityCare Platform
 - SHA-256 hash-linked audit trail with tamper detection
-- TOTP MFA enforcement for admin and provider roles
+- Optional TOTP MFA for admin and provider roles (password-only login for enrollment; protected admin/provider endpoints require `mfa_enabled`)
 - Versioned, jurisdiction-aware, purpose-scoped consent management
 - FHIR R4 Patient resource CRUD with user-scoped search
 - ICD-10-CM lookup table with search API

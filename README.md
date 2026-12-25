@@ -1,6 +1,6 @@
 # UnityCare Platform — Research Compliance Infrastructure
 
-Deterministic policy evaluation with Claude-generated audit narratives for regulated biomedical data.
+Deterministic policy evaluation with rule-generated audit explanations for regulated biomedical data.
 
 Built on a production-hardened healthcare platform: SHA-256 audit chains, FHIR R4, RBAC, MFA, consent management — extended for multi-site study governance and IRB-compliant data sharing.
 
@@ -17,7 +17,7 @@ When life sciences institutions like Gladstone Institutes share datasets (e.g., 
 
 ## Solution
 
-UnityCare adds a **Claude-powered compliance layer** on top of a production-hardened platform. Every data access request evaluates **7 policy dimensions** simultaneously:
+UnityCare adds a **deterministic compliance layer** on top of a production-hardened platform. Every data access request evaluates **7 policy dimensions** simultaneously:
 
 | Dimension | Description |
 |-----------|-------------|
@@ -29,7 +29,7 @@ UnityCare adds a **Claude-powered compliance layer** on top of a production-hard
 | Geographic Scope | Data transfer complies with jurisdiction |
 | Data Classification | Sensitivity level permits access |
 
-Claude transforms the deterministic verdict into an **IRB-ready audit narrative** — human-readable explanations that compliance officers can actually use.
+The policy engine renders the deterministic verdict into an **IRB-ready policy explanation** — human-readable explanations derived from the seven evaluated dimensions that compliance officers can actually use.
 
 ---
 
@@ -43,7 +43,7 @@ Request:    Download full interactome dataset
 Purpose:    Research
 Decision:   ✅ Approved
 
-Claude Narrative:
+Deterministic Policy Explanation:
 "Access GRANTED for Dr. Ahmed Al-Qahtani to study 'SARS-CoV-2 Host Protein 
 Interaction Network' for purpose 'research'. All 7 compliance dimensions 
 satisfied: IRB approved (expires 2027-10-31), study active, role authorized 
@@ -65,15 +65,19 @@ UnityCare uses **Claude Code** (Anthropic) for:
 - Test generation (54+ tests across 8 modules)
 - Documentation generation
 
-**Claude Science** is used for:
+**Runtime policy explanations** are produced by the deterministic engine in `backend/app/services/research.py`:
 
-- Research compliance explanation generation
-- Natural-language audit trail narratives
-- IRB-ready compliance reports
+- Seven-dimension compliance evaluation and human-readable explanations
+- Structured `dimensions_evaluated` stored on every access log
+- IRB-ready explanation strings (template-based, no LLM call at runtime)
 
 ### AI Responsibility
 
-UnityCare uses **deterministic policy evaluation** for all compliance and access control decisions. Claude generates **audit-ready explanations and summaries** from those deterministic outputs. **Claude does not make compliance or regulatory decisions.** Every access verdict is rule-based, reproducible, and independently verifiable.
+UnityCare uses **deterministic policy evaluation** for all compliance and access control decisions. The policy engine renders **audit-ready explanations** from the evaluated dimensions; **no language model is called at runtime**. Every access verdict is rule-based, reproducible, and independently verifiable.
+
+### MFA policy
+
+**MFA is optional.** `POST /api/v1/auth/login` issues tokens on password alone so that newly assigned `admin` and `provider` users can enroll via `/auth/mfa/setup` and `/auth/mfa/enable`. Once enrolled (`mfa_enabled = true`), protected admin/provider API endpoints require MFA: `require_role` rejects tokens for `ADMIN` and `PROVIDER` users while `mfa_enabled` is false with HTTP 403 `MFA must be enabled for this role`.
 
 ---
 
@@ -84,7 +88,7 @@ UnityCare uses **deterministic policy evaluation** for all compliance and access
 | **Production deployment** | ✅ Live on Railway |
 | **Backend tests** | 54+ across 8 modules |
 | **Frontend tests** | 15 across 5 suites |
-| **MFA enforcement** | TOTP on admin and provider roles |
+| **MFA** | Optional at `/login`; required on protected admin/provider endpoints once enabled |
 | **CI/CD** | GitHub Actions + Railway auto-deploy |
 | **Security headers** | 9 headers (HSTS, CSP, XFO, etc.) |
 | **Rate limiting** | Redis-backed with in-memory fallback |
@@ -127,7 +131,7 @@ UnityCare uses **deterministic policy evaluation** for all compliance and access
 
 ## Roadmap
 
-**Completed:** Compliance Engine, SHA-256 Audit Chain, Claude Audit Narratives, FHIR R4, RBAC + MFA, ICD-10-CM, Horizontal Access Control, Rate Limiting
+**Completed:** Compliance Engine, SHA-256 Audit Chain, Deterministic Policy Explanations, FHIR R4, RBAC + MFA, ICD-10-CM, Horizontal Access Control, Rate Limiting
 
 **In Progress:** Backend Unit Tests (admin + research modules)
 
