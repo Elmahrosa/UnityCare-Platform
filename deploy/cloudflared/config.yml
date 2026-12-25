@@ -1,7 +1,27 @@
-﻿tunnel: <TUNNEL-UUID>
+# Cloudflare Tunnel config — API only (home PC backend behind a Cloudflare Tunnel).
+# The frontend is served by Vercel; this tunnel exposes only the backend API.
+#
+# OPERATOR MUST FILL the placeholders before use. No tunnel ID or credentials are committed.
+# Put this file where cloudflared can read it (e.g. C:\cloudflared\config.yml) and put
+# the credentials JSON downloaded via `cloudflared tunnel login` / `tunnel create`
+# at the credentials-file path below (operator action; not performed here).
+#
+# Replace:
+#   <TUNNEL-UUID>     = your tunnel UUID
+#   <WINDOWS_USER>    = your Windows username
+#   api.example.org   = your public API hostname (placeholder only)
+#
+# Point your DNS CNAME for api.example.org to <TUNNEL-UUID>.cfargotunnel.com
+# and route it in Cloudflare Zero Trust → Tunnels → <tunnel> → Public Hostname
+# (or via `cloudflared tunnel route dns <TUNNEL-UUID> api.example.org`).
+
+tunnel: <TUNNEL-UUID>
 credentials-file: C:\Users\<WINDOWS_USER>\.cloudflared\<TUNNEL-UUID>.json
 
 ingress:
+  # Backend API only -> backend container published on 127.0.0.1:8000 by docker-compose.backend.yml
   - hostname: api.example.org
     service: http://127.0.0.1:8000
+
+  # Required catch-all rule (must be last)
   - service: http_status:404

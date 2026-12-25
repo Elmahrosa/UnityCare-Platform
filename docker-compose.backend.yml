@@ -1,0 +1,66 @@
+# Backend-only compose for the home PC (Vercel frontend + Cloudflare Tunnel API).
+# Run: docker compose -f docker-compose.backend.yml up -d --build
+# Requires .env in the repo root (see .env.example).
+#
+# Host PostgreSQL port is 15432 (not 5432) because 127.0.0.1:5432 is already taken
+# on the operator's machine. That port is for host-side tools only; inside the
+# compose network the backend always connects to postgres:5432, so DATABASE_URL is
+# fixed to the internal service name here and does not depend on the host port.
+# All published ports are bound to 127.0.0.1. Expose the API publicly only via
+# cloudflared using deploy/cloudflared/config.yml.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: unitycare
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/unitycare
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEBUG: ${DEBUG:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set to an explicit JSON array of origins}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.16.0.0/12}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      DB_AUTO_CREATE: ${DB_AUTO_CREATE:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+
+volumes:
+  pgdata:

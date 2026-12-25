@@ -1,0 +1,17 @@
+# Optional local-dev override. Copy to docker-compose.override.yml only when you
+# need host-network access to services outside the compose network.
+# Default docker-compose.yml binds services to 127.0.0.1 (not publicly exposed).
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+  # Uncomment only if you intentionally need non-localhost access (not recommended).
+  # backend:
+  #   ports:
+  #     - "8000:8000"
+  # frontend:
+  #   ports:
+  #     - "3000:3000"
