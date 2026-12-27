@@ -8,13 +8,15 @@ from app.database import get_db
 from app.models.user import User, UserRole
 from app.services.auth import AuthService
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
     db: AsyncSession = Depends(get_db),
 ) -> User:
+    if not credentials:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authenticated")
     auth_service = AuthService(db)
     user = await auth_service.verify_token(credentials.credentials)
     if not user:

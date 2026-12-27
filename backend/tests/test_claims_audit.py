@@ -100,7 +100,7 @@ class TestBlindedCohortClaim:
 class TestClaudeNarrativeClaim:
     def test_public_docs_do_not_claim_a_model_that_is_not_called(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        landing = (ROOT / "index.html").read_text(encoding="utf-8")
+        landing = (ROOT / "frontend" / "public" / "landing.html").read_text(encoding="utf-8")
         backend_sources = "\n".join(
             p.read_text(encoding="utf-8", errors="ignore")
             for p in (ROOT / "backend" / "app").rglob("*.py")
