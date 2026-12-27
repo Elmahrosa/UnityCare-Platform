@@ -9,7 +9,7 @@
 - Licences close Month 9 + 11 (perpetual on-prem licence from EGP 60,000 each)
 - Maintenance Month 12 (~$1.2K)
 
-End cash: **~$300K–$350K**
+End cash: **~USD 0.30M-0.35M**
 
 ---
 
