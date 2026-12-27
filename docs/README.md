@@ -124,30 +124,30 @@ curl http://localhost/health
 
 ---
 
-### 🔵 Enterprise Deployment — **$120K–$250K**
+### Perpetual on-prem licence — **from EGP 60,000**
 
-* Multi-site rollout
-* Custom integrations
-* Infrastructure scaling
-
----
-
-### 🔴 Full Ownership Transfer — **$275K+**
-
-* Full source code ownership
-* Commercial rights transfer
-* Strategic acquisition
+* Full platform deployment
+* Private cloud or on-prem model
+* Annual maintenance 15% of the licence
 
 ---
 
-### 🏛 Sovereign National Stack — **$425K+**
+### Hosted version — **from EGP 15,000 per year**
 
-* Government-scale deployment
-* Air-gapped infrastructure
-* National health system integration
+* Managed hosted deployment
+* Annual maintenance included
 
 ---
 
+### Paid pilot — **EGP 75,000 for 90 days**
+
+* One department or one hospital
+* Fully credited against the licence
+* Technical onboarding and support
+
+Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000.
+
+Final price depends on bed count. Ask for a quote.
 ## 📊 Market Position
 
 UCH is positioned in the **infrastructure layer** of healthcare IT.

@@ -9,7 +9,7 @@
 | Parameter | Value |
 |---|---|
 | Pilot conversion rate | 70% |
-| Average pilot fee | $45,000 |
+| Paid pilot fee | EGP 75,000 (90 days, fully credited against licence) |
 | Average license fee | $95,000 |
 | Average IP transfer | $275,000 |
 | Annual maintenance rate | 15% |
@@ -24,7 +24,7 @@
 
 | Revenue Source | Units | Value | Total |
 |---|---|---|---|
-| Institutional Pilots | 3 | $45,000 | $135,000 |
+| Paid pilots | 3 | EGP 75,000 | EGP 225,000 |
 | License Conversion (1) | 1 | $95,000 | $95,000 |
 | Maintenance (Year 1) | 1 | $14,250 | $14,250 |
 | **Year 1 Total** | | | **$244,250** |
@@ -37,7 +37,7 @@
 
 | Revenue Source | Units | Value | Total |
 |---|---|---|---|
-| Institutional Pilots | 6 | $45,000 | $270,000 |
+| Paid pilots | 6 | EGP 75,000 | EGP 450,000 |
 | License Conversions | 4 | $95,000 | $380,000 |
 | IP Transfer | 1 | $275,000 | $275,000 |
 | Maintenance (cumulative) | 5 | $14,250 | $71,250 |
@@ -51,9 +51,9 @@
 
 | Revenue Source | Units | Value | Total |
 |---|---|---|---|
-| Institutional Pilots | 8 | $45,000 | $360,000 |
+| Paid pilots | 8 | EGP 75,000 | EGP 600,000 |
 | License Conversions | 6 | $95,000 | $570,000 |
-| Sovereign Stack | 2 | $425,000 | $850,000 |
+| Sovereign / national deployment | 2 | Price on application | Price on application |
 | Maintenance (cumulative) | 11 | $14,250 | $156,750 |
 | **Year 3 Total** | | | **$1,936,750** |
 

@@ -82,8 +82,12 @@ Operational compliance depends on deployment environment.
 ---
 
 ### Acquisition Structure
-- Core platform: $50,000+
-- Optional Pi integration module: +$25,000
+- Perpetual on-prem licence from EGP 60,000
+- Hosted version from EGP 15,000 per year
+- Paid pilot EGP 75,000 for 90 days, fully credited against the licence
+- Annual maintenance 15% of the licence
+- Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000
+- Final price depends on bed count. Ask for a quote.
 - Global license options available
 
 ---

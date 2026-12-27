@@ -66,12 +66,14 @@ Weeks 8–16: KPI evaluation + expansion decision
 
 ## 8) Commercial Terms (Options)
 Option A (recommended):
-- Paid pilot: $40K–$60K
+- Paid pilot: EGP 75,000 for 90 days, fully credited against the licence
 - 50% on signing, 50% at Month 2
 - credited toward license/ownership upon conversion
 
 Option B:
-- Discounted license entry ($75K → $60K) with maintenance contract
+- Perpetual on-prem licence from EGP 60,000; hosted version from EGP 15,000 per year; annual maintenance 15% of the licence
+- Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000
+- Final price depends on bed count. Ask for a quote.
 
 ---
 

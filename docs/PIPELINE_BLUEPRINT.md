@@ -13,17 +13,17 @@ UCH targets aligned institutional buyers:
 
 ## 2) Target tiers
 ### Tier 1 — Regional private hospital groups
-- Deal size: $75K–$250K
+- Deal size: perpetual on-prem licence from EGP 60,000 / hosted from EGP 15,000 per year (paid pilot EGP 75,000 for 90 days, fully credited); final price depends on bed count. Ask for a quote.
 - Sales cycle: 4–6 months
 - Decision makers: CIO/CTO/Medical Director
 
 ### Tier 2 — Government digital health programs
-- Deal size: $250K–$350K+
+- Deal size: price on application (sovereign / national deployment: country identity plus deployments)
 - Sales cycle: 6–12 months
 - Decision makers: MoH / Digital Transformation Office
 
 ### Tier 3 — Health-tech startups needing infrastructure
-- Deal size: $75K–$150K
+- Deal size: perpetual on-prem licence from EGP 60,000 / hosted from EGP 15,000 per year (paid pilot EGP 75,000 for 90 days, fully credited); final price depends on bed count. Ask for a quote.
 - Sales cycle: 2–4 months
 - Decision makers: Founder/CTO
 

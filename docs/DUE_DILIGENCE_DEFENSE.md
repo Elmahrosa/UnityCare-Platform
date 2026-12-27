@@ -67,10 +67,13 @@ Security controls:
 ## 6) Commercial Model (Institutional)
 UCH supports procurement-friendly options:
 
-- **Pilot (paid):** $40K–$60K, credited toward license/ownership on conversion  
-- **License:** $75K+  
-- **Ownership Transfer:** $250K+  
-- **Sovereign Stack:** $350K+
+- **Perpetual on-prem licence:** from EGP 60,000  
+- **Hosted version:** from EGP 15,000 per year  
+- **Paid pilot:** EGP 75,000 for 90 days, fully credited against the licence  
+- **Annual maintenance:** 15% of the licence  
+- **Gulf:** perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000  
+- **Sovereign / national deployment:** price on application (country identity plus deployments)  
+- Final price depends on bed count. Ask for a quote.
 
 Typical maintenance/upgrade contracts: **15–20% of license value** (scope dependent).
 

@@ -55,7 +55,7 @@ UCH eliminates these risks at the contract and infrastructure level.
 | Institutional Pilot | $45,000 (credited toward upgrade) |
 | Institutional License | $89,000+ |
 | Full IP Transfer | $275,000+ |
-| Sovereign National Stack | $425,000+ |
+| Sovereign / national deployment | Price on application |
 
 ---
 

@@ -30,7 +30,7 @@ Excluded (future phases):
 ---
 
 ## 3) Commercial structure
-Option A (recommended): paid pilot $40K–$60K, credited toward final tier.  
+Option A (recommended): paid pilot EGP 75,000 for 90 days, fully credited against the licence.  
 Option B: discounted license entry with maintenance requirement.
 
 ---
