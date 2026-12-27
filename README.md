@@ -160,6 +160,7 @@ npm install && npm run dev
 ```bash
 python backend/scripts/seed.py              # users + patients + consents
 python backend/scripts/seed_research.py     # Gladstone studies + cohorts
+docker compose exec backend python -m scripts.seed_demo   # synthetic demo + logins, see DEMO.md
 ```
 
 ---
@@ -175,4 +176,4 @@ python backend/scripts/seed_research.py     # Gladstone studies + cohorts
 
 ---
 
-*Built by Elmahrosa International — participating in Anthropic's Claude Partner Network.*
+*Built by Elmahrosa International. UnityCare builds with Claude by Anthropic, and Elmahrosa is working toward certification in the Claude Partner Network. Elmahrosa is not an Anthropic partner, and Anthropic has not reviewed or endorsed UnityCare.*

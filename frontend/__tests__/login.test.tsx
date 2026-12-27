@@ -79,7 +79,31 @@ describe("LoginPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/patient");
+      expect(mockPush).toHaveBeenCalledWith("/en/patient");
+    });
+  });
+
+  it("sends a clinician to the doctor dashboard after login", async () => {
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "test-token" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ role: "doctor" }),
+      });
+
+    render(<LoginPage />);
+
+    const emailInput = screen.getAllByRole("textbox")[0];
+    const passwordInput = document.querySelector("input[type=\"password\"]") as HTMLInputElement;
+    await userEvent.type(emailInput, "demo.doctor@example.com");
+    await userEvent.type(passwordInput, "DemoClinician!2026");
+    await userEvent.click(screen.getByRole("button", { name: "Sign In" }));
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith("/en/doctor");
     });
   });
 

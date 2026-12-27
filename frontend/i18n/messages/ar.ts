@@ -65,6 +65,14 @@ const ar: Translation = {
     consultationFee: "رسوم الاستشارة",
     continue: "متابعة",
     start: "بدء",
+    status: {
+      scheduled: "مجدول",
+      checked_in: "تم تسجيل الوصول",
+      in_consultation: "قيد الاستشارة",
+      completed: "مكتمل",
+      no_show: "لم يحضر",
+      cancelled: "ملغى",
+    },
   },
   admin: {
     users: "لوحة التحكم",

@@ -1,11 +1,16 @@
 import { usePathname } from "next/navigation";
-import { en, ar, type Translation } from "@/i18n";
+import {
+  getDirection,
+  getTranslations,
+  resolveLocale,
+  type Direction,
+  type Locale,
+  type Translation,
+} from "@/i18n";
 
-export function useTranslation() {
+export function useTranslation(): { t: Translation; locale: Locale; dir: Direction } {
   const pathname = usePathname();
-  const locale = pathname.startsWith("/ar") ? "ar" : "en";
-  const t: Translation = locale === "ar" ? ar : en;
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const locale = resolveLocale(pathname);
 
-  return { t, locale, dir };
+  return { t: getTranslations(locale), locale, dir: getDirection(locale) };
 }

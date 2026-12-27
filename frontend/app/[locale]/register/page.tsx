@@ -7,7 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
 export default function RegisterPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "", full_name: "", locale: "en" });
   const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export default function RegisterPage() {
         body: JSON.stringify({ ...form, role: "patient" }),
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.detail || "Registration failed"); }
-      router.push("/login");
+      router.push(`/${locale}/login`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

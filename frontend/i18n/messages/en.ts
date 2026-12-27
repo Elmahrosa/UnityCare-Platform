@@ -1,4 +1,4 @@
-export type Locale = "en" | "ar";
+export type Locale = "en" | "ar" | "id";
 
 export interface Translation {
   nav: {
@@ -65,6 +65,14 @@ export interface Translation {
     consultationFee: string;
     continue: string;
     start: string;
+    status: {
+      scheduled: string;
+      checked_in: string;
+      in_consultation: string;
+      completed: string;
+      no_show: string;
+      cancelled: string;
+    };
   };
   admin: {
     users: string;
@@ -154,6 +162,14 @@ const en: Translation = {
     consultationFee: "Consultation Fee",
     continue: "Continue",
     start: "Start",
+    status: {
+      scheduled: "Scheduled",
+      checked_in: "Checked in",
+      in_consultation: "In consultation",
+      completed: "Completed",
+      no_show: "No show",
+      cancelled: "Cancelled",
+    },
   },
   admin: {
     users: "Admin Dashboard",

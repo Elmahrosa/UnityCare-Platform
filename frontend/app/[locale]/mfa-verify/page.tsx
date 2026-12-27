@@ -48,9 +48,9 @@ export default function MFAVerifyPage() {
       const user = await meRes.json();
       const isPrivileged = user.role === "admin" || user.role === "provider";
       if (isPrivileged) {
-        router.push(user.role === "admin" ? "/admin" : user.role === "provider" ? "/doctor" : "/patient");
+        router.push(`/${locale}/${user.role === "admin" ? "admin" : user.role === "provider" ? "doctor" : "patient"}`);
       } else {
-        router.push("/patient");
+        router.push(`/${locale}/patient`);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));

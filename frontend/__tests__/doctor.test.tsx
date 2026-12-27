@@ -33,6 +33,14 @@ jest.mock("@/hooks/useTranslation", () => ({
         consultationFee: "Consultation Fee",
         continue: "Continue",
         start: "Start",
+        status: {
+          scheduled: "Scheduled",
+          checked_in: "Checked in",
+          in_consultation: "In consultation",
+          completed: "Completed",
+          no_show: "No show",
+          cancelled: "Cancelled",
+        },
       },
       nav: { home: "Home" },
     },
@@ -80,7 +88,7 @@ jest.mock("@/lib/api", () => ({
         id: "apt-2",
         patientId: "P-002",
         patient: "Layla Hassan",
-        status: "in_progress",
+        status: "in_consultation",
         reason: "Follow-up",
         date: new Date().toISOString(),
         scheduledAt: new Date(new Date().setHours(10, 30, 0, 0)).toISOString(),
@@ -90,6 +98,19 @@ jest.mock("@/lib/api", () => ({
     getByPatient: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+  },
+  patientApi: {
+    list: jest.fn().mockResolvedValue([
+      {
+        id: "patient-1",
+        fhir_id: "demo-patient-alpha",
+        user_id: "P-001",
+        fhir_resource: {
+          resourceType: "Patient",
+          name: [{ use: "official", given: ["Nora"], family: "Demo" }],
+        },
+      },
+    ]),
   },
   medicalRecordApi: {
     getByPatient: jest.fn(),
@@ -111,21 +132,27 @@ describe("DoctorDashboard", () => {
     await waitFor(() => {
       expect(screen.getByText("Today's Patients")).toBeInTheDocument();
     });
-    expect(screen.getByText("Completed")).toBeInTheDocument();
+    // "Completed" is both a stat label and a status chip on the queue rows.
+    expect(screen.getAllByText("Completed").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("In Progress")).toBeInTheDocument();
     expect(screen.getByText("Total Consultations")).toBeInTheDocument();
     expect(screen.getByText("2841")).toBeInTheDocument();
   });
 
-  it("renders appointment queue with patient IDs", async () => {
+  it("renders the queue with patient names, humanized status and no Start on a completed row", async () => {
     render(<DoctorDashboard />);
     await waitFor(() => {
       expect(screen.getByText("Patient Queue")).toBeInTheDocument();
     });
-    expect(screen.getByText(/P-001/)).toBeInTheDocument();
+    // P-001 resolves through the batched patient lookup, P-002 falls back to the id.
+    await waitFor(() => {
+      expect(screen.getByText("Nora Demo")).toBeInTheDocument();
+    });
     expect(screen.getByText(/P-002/)).toBeInTheDocument();
-    expect(screen.getByText("completed")).toBeInTheDocument();
-    expect(screen.getByText("in_progress")).toBeInTheDocument();
+    expect(screen.getAllByText("Completed").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("In consultation")).toBeInTheDocument();
+    expect(screen.queryByText("Start")).not.toBeInTheDocument();
+    expect(screen.getByText("Continue")).toBeInTheDocument();
   });
 
   it("renders quick actions and profile sidebar", async () => {

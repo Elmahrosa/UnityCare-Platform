@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
+import { postLoginDestination } from "@/lib/auth-routing";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -31,18 +32,9 @@ export default function LoginPage() {
       const me = await fetch(`${API}/admin/users/me`, { headers: { Authorization: `Bearer ${data.access_token}` } });
       if (me.ok) {
         const user = await me.json();
-        const isPrivileged = user.role === "admin" || user.role === "provider";
-        if (isPrivileged) {
-          if (user.mfa_enabled) {
-            router.push(`/${locale}/mfa-verify`);
-          } else {
-            router.push(`/${locale}/mfa-setup`);
-          }
-        } else {
-          router.push("/patient");
-        }
+        router.push(postLoginDestination(user, locale));
       } else {
-        router.push("/patient");
+        router.push(`/${locale}/patient`);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
@@ -71,7 +63,7 @@ export default function LoginPage() {
         </form>
         <p className="mt-4 text-center text-sm text-gray-600">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-blue-600 hover:underline">{t.common.register}</Link>
+          <Link href={`/${locale}/register`} className="text-blue-600 hover:underline">{t.common.register}</Link>
         </p>
       </div>
     </div>

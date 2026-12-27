@@ -5,7 +5,9 @@ import { authApi } from "@/lib/api";
 
 type User = {
   id: string;
-  name: string;
+  // /admin/users/me returns full_name; some screens still read name.
+  name?: string;
+  full_name?: string;
   email: string;
   role: string;
 };

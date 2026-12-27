@@ -487,7 +487,7 @@
         <span data-i18n="nav.badge">Built with Claude</span>
       </div>
 
-      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language / تبديل اللغة">
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language / تبديل اللغة / Ganti bahasa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="12" cy="12" r="9"></circle>
           <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9z"></path>
@@ -498,7 +498,7 @@
       </button>
 
       <a class="btn btn-primary" href="mailto:ayman@elmahrosa.org?subject=UnityCare%20Institutional%20Inquiry" data-i18n="nav.cta">Request access</a>
-      <a class="btn btn-primary" href="/en">Enter platform</a>
+      <a class="btn btn-primary" href="/en" data-i18n="nav.enter">Enter platform</a>
       <button class="nav-toggle-btn" aria-label="Menu">☰</button>
     </div>
   </div>
@@ -536,7 +536,7 @@
 
     <div class="hero-cta">
       <a class="btn btn-primary" href="mailto:ayman@elmahrosa.org?subject=UnityCare%20Pilot%20Request" data-i18n="hero.cta1">Request institutional briefing →</a>
-      <a class="btn btn-ghost" href="/en">Open the live platform</a>
+      <a class="btn btn-ghost" href="/en" data-i18n="hero.cta3">Open the live platform</a>
       <a class="btn btn-ghost" href="https://github.com/Elmahrosa/UnityCare-Platform" target="_blank" rel="noopener" data-i18n="hero.cta2">View on GitHub</a>
     </div>
 
@@ -896,11 +896,11 @@
     en: {
       "brand.by":"by Elmahrosa","brand.tag":"Sovereign Healthcare Infrastructure",
       "nav.platform":"Platform","nav.capabilities":"Capabilities","nav.pricing":"Pricing","nav.partner":"Claude","nav.credentials":"Credentials","nav.trust":"Trust","nav.contact":"Contact",
-      "nav.badge":"Built with Claude","nav.cta":"Request access",
+      "nav.badge":"Built with Claude","nav.cta":"Request access","nav.enter":"Enter platform",
       "hero.eyebrow":"Sovereign Healthcare Infrastructure · Part of the TEOS Stack · Elmahrosa International",
       "hero.title":"Healthcare is sovereign. Your <em>infrastructure</em> should be too.",
       "hero.sub":"UnityCare is deployable infrastructure for hospitals, ministries, and health networks who want to own their stack — not rent a dashboard. Self-hosted by default. Built so the institution, not the vendor, holds the keys.",
-      "hero.cta1":"Request institutional briefing →","hero.cta2":"View on GitHub",
+      "hero.cta1":"Request institutional briefing →","hero.cta2":"View on GitHub","hero.cta3":"Open the live platform",
       "hero.m1l":"Identity","hero.m1v":"JWT · RBAC · MFA",
       "hero.m2l":"Records","hero.m2v":"FHIR R4 CRUD",
       "hero.m3l":"Consent","hero.m3v":"Versioned + Audited",
@@ -965,11 +965,11 @@
     ar: {
       "brand.by":"من إلمحروسة","brand.tag":"بنية تحتية صحية سيادية",
       "nav.platform":"المنصة","nav.capabilities":"الإمكانات","nav.pricing":"الأسعار","nav.partner":"Claude","nav.credentials":"الشهادات","nav.trust":"الثقة","nav.contact":"تواصل",
-      "nav.badge":"مبني على Claude","nav.cta":"اطلب الوصول",
+      "nav.badge":"مبني على Claude","nav.cta":"اطلب الوصول","nav.enter":"الدخول إلى المنصة",
       "hero.eyebrow":"بنية تحتية صحية سيادية · جزء من منظومة TEOS · إلمحروسة الدولية",
       "hero.title":"الرعاية الصحية سيادة. وبنيتك التحتية <em>يجب أن تكون كذلك أيضًا</em>.",
       "hero.sub":"يونيتي كير هي بنية تحتية قابلة للنشر للمستشفيات والوزارات والشبكات الصحية التي تريد امتلاك منظومتها — لا استئجار لوحة تحكم. مستضافة ذاتيًا بشكل افتراضي. مصمَّمة بحيث تحتفظ المؤسسة، لا المورّد، بالمفاتيح.",
-      "hero.cta1":"← اطلب إحاطة مؤسسية","hero.cta2":"عرض على GitHub",
+      "hero.cta1":"← اطلب إحاطة مؤسسية","hero.cta2":"عرض على GitHub","hero.cta3":"افتح المنصة المباشرة",
       "hero.m1l":"الهوية","hero.m1v":"JWT · RBAC · MFA",
       "hero.m2l":"السجلات","hero.m2v":"FHIR R4 CRUD",
       "hero.m3l":"الموافقة","hero.m3v":"مُوثّقة ومُراجَعة",
@@ -1030,10 +1030,88 @@
       "footer.h2":"الشركة","footer.c1":"إلمحروسة الدولية","footer.c2":"مبني على Claude","footer.c3":"تواصل","footer.c4":"الشهادات",
       "footer.h3":"الهندسة","footer.e1":"مستودع GitHub",
       "footer.copy":"© 2026 إلمحروسة الدولية — جميع الحقوق محفوظة.","footer.cpn":"مبني على Claude من Anthropic · ٢٠٢٦"
+    },
+    id: {
+      "brand.by":"oleh Elmahrosa","brand.tag":"Infrastruktur Kesehatan Berdaulat",
+      "nav.platform":"Platform","nav.capabilities":"Kapabilitas","nav.pricing":"Harga","nav.partner":"Claude","nav.credentials":"Kredensial","nav.trust":"Kepercayaan","nav.contact":"Kontak",
+      "nav.badge":"Dibangun dengan Claude","nav.cta":"Minta akses","nav.enter":"Masuk ke platform",
+      "hero.eyebrow":"Infrastruktur Kesehatan Berdaulat · Bagian dari TEOS Stack · Elmahrosa International",
+      "hero.title":"Layanan kesehatan itu berdaulat. <em>Infrastruktur</em> Anda seharusnya begitu juga.",
+      "hero.sub":"UnityCare adalah infrastruktur siap-deploy untuk rumah sakit, kementerian, dan jaringan kesehatan yang ingin memiliki sendiri tumpukan teknologinya, bukan menyewa dasbor. Dihosting sendiri secara default. Dirancang agar institusi, bukan vendor, yang memegang kendali.",
+      "hero.cta1":"Minta sesi pengarahan institusional →","hero.cta2":"Lihat di GitHub","hero.cta3":"Buka platform live",
+      "hero.m1l":"Identitas","hero.m1v":"JWT · RBAC · MFA",
+      "hero.m2l":"Rekam medis","hero.m2v":"FHIR R4 CRUD",
+      "hero.m3l":"Persetujuan","hero.m3v":"Berversi + Teraudit",
+      "hero.m4l":"Lapisan data","hero.m4v":"PostgreSQL + Redis",
+      "hero.m5l":"Deployment","hero.m5v":"Docker · Cloud Privat",
+      "hero.m6l":"Bahasa","hero.m6v":"Inggris · Arab (RTL)",
+      "cap.eyebrow":"Kapabilitas Inti","cap.title":"Yang selalu tersedia di <em>setiap</em> deployment.",
+      "cap.lead":"Empat layanan, mengikuti urutan yang biasanya diaktifkan institusi: identitas lebih dulu, lalu rekam medis klinis, kemudian kendali di sekitarnya.",
+      "cap.verified":"Terverifikasi",
+      "cap.c1.title":"Layanan <em>Identitas</em>","cap.c1.body":"Registrasi, login, token akses dan refresh JWT, kontrol akses berbasis peran, serta kerangka MFA yang siap digelar secara institusional.","cap.c1.tag":"Lapisan autentikasi",
+      "cap.c2.title":"Rekam <em>Pasien FHIR</em>","cap.c2.body":"CRUD lengkap untuk resource Patient FHIR R4 dengan penyimpanan JSONB: identifier, nama, data telekomunikasi, alamat, dan ekstensi, tersusun untuk interoperabilitas.","cap.c2.tag":"Rekam klinis",
+      "cap.c3.title":"Mesin <em>Persetujuan</em>","cap.c3.body":"Buat, versikan, cabut, dan audit arahan persetujuan pasien: referensi kebijakan, cakupan, dan rantai stempel waktu yang tidak bisa diubah diam-diam.","cap.c3.tag":"Tata kelola",
+      "cap.c4.title":"Buku Besar <em>Audit</em>","cap.c4.body":"Log tak terubah dengan rantai hash untuk setiap tindakan persetujuan, akses rekam medis, dan peristiwa administratif, dapat diverifikasi tanpa bergantung pada vendor.","cap.c4.tag":"Kepatuhan",
+      "arch.eyebrow":"Arsitektur Platform","arch.title":"Tumpukan teknologi yang dirancang untuk <em>diserahkan</em>, bukan disewa.",
+      "arch.lead":"Infrastruktur modern yang sengaja dibuat sederhana. Tidak ada bagian di sini yang mengharuskan UnityCare terus mengoperasikannya untuk Anda.",
+      "arch.n1":"Klien → Frontend Next.js","arch.n2":"Backend FastAPI","arch.n3":"PostgreSQL + Redis",
+      "arch.fleet":"Rangkaian: Docker · Railway · GitHub Actions CI/CD, portabel ke cloud privat atau lingkungan on-prem mana pun",
+      "arch.d1.title":"Inti backend","arch.d1.body":"FastAPI (Python) dengan autentikasi JWT, refresh token, middleware RBAC, pembatasan laju permintaan, dan hashing kata sandi bcrypt.",
+      "arch.d2.title":"Frontend","arch.d2.body":"Next.js 15 + TypeScript + Tailwind. Responsif, siap RTL, dengan dukungan dua bahasa: Inggris dan Arab.",
+      "arch.d3.title":"Lapisan data","arch.d3.body":"PostgreSQL dengan migrasi Alembic, cache Redis, JSONB untuk resource FHIR, dan integritas audit berantai hash.",
+      "arch.d4.title":"Deployment","arch.d4.body":"Microservice dalam container Docker, CI/CD Railway, health check, dan stub pemantauan untuk Prometheus dan Grafana.",
+      "prin.eyebrow":"Prinsip Operasional","prin.title":"Tiga komitmen yang membentuk <em>setiap deployment.</em>",
+      "prin.p1.title":"Berdaulat sejak desain","prin.p1.body":"Data pasien, kode, dan kredensial tetap berada di dalam perimeter institusi. Dihosting sendiri secara default: kami hanya menarik apa yang benar-benar diperlukan untuk operasional.",
+      "prin.p2.title":"Dirancang untuk institusi","prin.p2.body":"Pembeli kami adalah grup rumah sakit dan kementerian kesehatan, bukan klinik perorangan. Setiap kapabilitas disiapkan bertahap: pilot, lisensi, lalu transfer kepemilikan penuh.",
+      "prin.p3.title":"Audit, bukan sekadar jaminan","prin.p3.body":"Kami tidak meminta institusi untuk percaya pada sebuah dasbor. Buku besar berantai hash memungkinkan pihak mana pun memverifikasi apa yang terjadi, tanpa bergantung pada vendor.",
+      "prin.s1":"Produk layak minimum, siap pilot","prin.s2":"Standar interoperabilitas","prin.s3":"Antarmuka dua bahasa dengan dukungan RTL penuh","prin.s4":"Dihosting sendiri, tanpa keterikatan berulang",
+      "price.eyebrow":"Tingkat Institusional","price.title":"Dirancang untuk pilot yang cepat, dengan jalur jelas menuju <em>kepemilikan.</em>","price.lead":"Dua tingkat. Keduanya berakhir dengan institusi yang memegang kode sumbernya.",
+      "price.t1.tier":"Pilot","price.t1.amount":"$25K–$50K / per kerja sama","price.t1.desc":"Validasi institusional satu lokasi, 30–90 hari.",
+      "price.t1.l1":"Orientasi teknis dan dukungan","price.t1.l2":"Jalur demo untuk pengambil keputusan","price.t1.l3":"Deployment Docker di infrastruktur Anda","price.t1.cta":"Tanyakan soal pilot",
+      "price.t2.tier":"Lisensi institusional","price.t2.amount":"$60K–$120K / lisensi","price.t2.desc":"Deployment platform penuh dengan ketentuan kepemilikan jangka panjang.",
+      "price.t2.l1":"Semua layanan MVP disertakan","price.t2.l2":"Opsi deployment white-label","price.t2.l3":"Model cloud privat atau on-prem","price.t2.l4":"Lingkup kustomisasi dan integrasi","price.t2.cta":"Minta pengarahan lisensi",
+      "price.note":"Lisensi institusional membuka akses penuh ke kode sumber, deployment privat, dan ketentuan kepemilikan jangka panjang.",
+      "pos.eyebrow":"Posisi di Pasar","pos.title":"Dirancang untuk pembeli yang mengutamakan <em>kepemilikan</em> dibanding langganan.",
+      "pos.c1.tag":"Untuk grup rumah sakit","pos.c1.title":"Gantikan SaaS berlangganan","pos.c1.body":"Tukar dasbor yang bergantung pada vendor dengan tumpukan teknologi yang bisa dijalankan, dikembangkan, dan akhirnya dimiliki sendiri oleh engineer Anda.",
+      "pos.c2.tag":"Untuk kementerian kesehatan","pos.c2.title":"Tulang punggung kesehatan nasional","pos.c2.body":"Posisikan UnityCare sebagai infrastruktur digital berdaulat: kendali nasional, deployment lokal, tanpa ketergantungan asing.",
+      "pos.c3.tag":"Untuk investor","pos.c3.title":"Infrastruktur sebagai aset","pos.c3.body":"Pendapatan dari pilot, potensi lisensi, dan jalur jelas menuju transfer kepemilikan bagi pembeli institusional.",
+      "eng.eyebrow":"Rekayasa","eng.lead":"UnityCare adalah satu produk di dalam TEOS Stack yang lebih luas.",
+      "eng.r1":"Manajemen rumah sakit, telemedicine, dan audit blockchain. Dikonsolidasikan dari lima repositori. Siap untuk deployment institusional.","eng.r1m":"Publik · TypeScript",
+      "eng.r2":"Perangkat pengadaan institusional dan uji tuntas untuk platform telemedicine berdaulat Unity Care Hospital.","eng.r2m":"Publik · HTML",
+      "eng.r3":"Struktur kebijakan dan dokumentasi untuk audit institusional, tata kelola, kedaulatan, dan kepatuhan regulasi.","eng.r3m":"Publik · Python",
+      "eng.r4":"Hub orkestrasi akar untuk TEOS Sovereign Security Mesh: sembilan lapisan modular di seluruh stack.","eng.r4m":"Publik · PowerShell",
+      "partner.eyebrow":"Dibangun dengan Claude","partner.title":"<em>Dibangun dengan Claude</em>, direkayasa untuk layanan kesehatan.",
+      "partner.h3":"Elmahrosa International, membangun dengan Claude dari Anthropic · 2026.",
+      "partner.body":"UnityCare dibangun oleh Elmahrosa International, perusahaan Mesir yang membangun produknya di atas Claude dari Anthropic. Disiplin rekayasa yang sama di balik TEOS Security Stack juga terbawa ke mesin persetujuan dan buku besar audit UnityCare. Elmahrosa sedang menuju sertifikasi di Claude Partner Network.",
+      "partner.disclaimer":"Claude adalah produk Anthropic. Elmahrosa International bukan mitra Anthropic, dan Anthropic belum meninjau atau menyetujui UnityCare.",
+      "partner.trustlink":"Baca Trust Center Elmahrosa: keamanan, pengungkapan, dan kebijakan tata kelola AI",
+      "footer.trust":"Trust Center",
+      "cred.eyebrow":"Kredensial Terverifikasi","cred.title":"Anthropic Education, <em>dapat diverifikasi secara independen.</em>",
+      "cred.lead":"Setiap sertifikat di bawah ini tertaut ke halaman verifikasi Skilljar resminya: periksa sendiri nama siswa, kursus, dan tanggal penyelesaian.",
+      "cred.issuer":"Anthropic Education","cred.completed":"Selesai","cred.verify":"Verifikasi sertifikat",
+      "cred.c1.course":"Introduction to Agent Skills","cred.c2.course":"Claude Code in Action","cred.c3.course":"Introduction to Model Context Protocol","cred.c4.course":"Building with the Claude API",
+      "cred.note":"Dimiliki oleh pendiri Elmahrosa. Sertifikat diterbitkan dan dihosting oleh Anthropic Education melalui Skilljar. Anthropic belum meninjau atau menyetujui UnityCare maupun Elmahrosa International.",
+      "cta.title":"Siap <em>deploy?</em>","cta.sub":"Minta sesi pengarahan institusional untuk tinjauan teknis, diskusi harga, dan demonstrasi langsung.",
+      "cta.b1":"Kirim pertanyaan institusional via email","cta.b2":"Buka repositori GitHub",
+      "cta.foot":"Pendekatan pilot lebih dulu: validasi di satu lokasi, lalu berkembang ke lisensi institusional atau kepemilikan penuh.",
+      "footer.desc":"Infrastruktur kesehatan berdaulat dari Elmahrosa International. Dibangun di Alexandria. Bagian dari TEOS Stack.",
+      "footer.h1":"Platform","footer.p1":"Arsitektur","footer.p2":"Kapabilitas","footer.p3":"Harga",
+      "footer.h2":"Perusahaan","footer.c1":"Elmahrosa International","footer.c2":"Dibangun dengan Claude","footer.c3":"Kontak","footer.c4":"Kredensial",
+      "footer.h3":"Rekayasa","footer.e1":"Repositori GitHub",
+      "footer.copy":"© 2026 Elmahrosa International. Semua hak dilindungi.","footer.cpn":"Dibangun dengan Claude dari Anthropic · 2026"
     }
   };
 
-  var current = localStorage.getItem('unitycare-lang') || 'en';
+  var LANG_ORDER = ['en', 'ar', 'id'];
+  var LANG_NAME = { en:'English', ar:'Arabic', id:'Indonesian' };
+
+  function nextLang(lang){
+    var i = LANG_ORDER.indexOf(lang);
+    return LANG_ORDER[(i + 1) % LANG_ORDER.length];
+  }
+
+  var stored = localStorage.getItem('unitycare-lang');
+  var current = i18n[stored] ? stored : 'en';
 
   function applyLang(lang){
     document.documentElement.lang = lang;
@@ -1049,14 +1127,16 @@
       if (dict[key]) el.innerHTML = dict[key];
     });
 
+    var next = nextLang(lang);
     document.getElementById('langCurrent').textContent = lang.toUpperCase();
-    document.getElementById('langOther').textContent = lang === 'en' ? 'AR' : 'EN';
+    document.getElementById('langOther').textContent = next.toUpperCase();
+    document.getElementById('langToggle').title = 'Switch to ' + LANG_NAME[next];
 
     localStorage.setItem('unitycare-lang', lang);
   }
 
   document.getElementById('langToggle').addEventListener('click', function(){
-    current = current === 'en' ? 'ar' : 'en';
+    current = nextLang(current);
     applyLang(current);
   });
 

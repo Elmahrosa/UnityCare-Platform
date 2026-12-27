@@ -1,3 +1,4 @@
+import { resolveLocale } from "@/i18n";
 import {
   DEMO_MODE,
   mockUser,
@@ -53,7 +54,7 @@ async function request<T>(method: string, path: string, body?: unknown, attempt 
     if (res.status === 401) {
       localStorage.removeItem("unitycare_token");
       localStorage.removeItem("token");
-      if (typeof window !== "undefined") window.location.href = "/login";
+      if (typeof window !== "undefined") window.location.href = `/${resolveLocale(window.location.pathname)}/login`;
       throw new Error("Unauthorized");
     }
 
@@ -158,6 +159,10 @@ export const authApi = {
   register: (data: Record<string, unknown>) => request("POST", "/auth/register", data),
   logout: () => request("POST", "/auth/logout"),
   me: () => request("GET", "/admin/users/me"),
+};
+
+export const patientApi = {
+  list: (limit = 100) => request("GET", `/fhir/Patient?limit=${limit}`),
 };
 
 export const appointmentApi = {
