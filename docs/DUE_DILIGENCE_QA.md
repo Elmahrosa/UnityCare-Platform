@@ -1,4 +1,4 @@
-# 🧾 Due Diligence Q&A (UCH)
+﻿# 🧾 Due Diligence Q&A (UCH)
 **Confidential — Investor / CTO / Compliance Review**  
 **Positioning:** Institutional telehealth infrastructure (deployable, institution-branded, ownership-ready)
 
@@ -58,7 +58,7 @@ No by default. Centralization is optional and requires explicit contractual appr
 We are not competing on consumer volume. We compete on institutional control: deployment ownership, institution-branded operations, and sovereign-ready posture.
 
 ### 15) What are your pricing tiers?
-Perpetual on-prem licence from EGP 60,000. Hosted version from EGP 15,000 per year. Paid pilot EGP 75,000 for 90 days, fully credited against the licence. Annual maintenance 15% of the licence. Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000. Sovereign / national deployment: price on application. Final price depends on bed count. Ask for a quote.
+Perpetual on-prem licence from Price on application Hosted version from Price on application per year. Paid pilot Price on application for 90 days, fully credited against the licence. Annual maintenance 15% of the licence. Gulf: perpetual licence from Price on application / Price on application / Price on application Sovereign / national deployment: price on application. Final price depends on bed count. Ask for a quote.
 
 ### 16) What is recurring revenue?
 Maintenance and upgrades typically 15–20% of license value, scope dependent.

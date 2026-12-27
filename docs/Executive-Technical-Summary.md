@@ -1,4 +1,4 @@
-# 📄 ONE-PAGE EXECUTIVE TECHNICAL SUMMARY
+﻿# 📄 ONE-PAGE EXECUTIVE TECHNICAL SUMMARY
 *(For Non-Technical Investors)*
 
 ---
@@ -28,7 +28,7 @@ The global telehealth market is expanding rapidly.
 Building comparable infrastructure from scratch typically requires:
 
 - 6–18 months development
-- $40,000–$300,000+ engineering cost
+- Price on application–Price on application+ engineering cost
 - Dedicated DevOps & architecture team
 
 Unity Care Hospital reduces time-to-market to weeks.
@@ -82,11 +82,11 @@ Operational compliance depends on deployment environment.
 ---
 
 ### Acquisition Structure
-- Perpetual on-prem licence from EGP 60,000
-- Hosted version from EGP 15,000 per year
-- Paid pilot EGP 75,000 for 90 days, fully credited against the licence
+- Perpetual on-prem licence from Price on application
+- Hosted version from Price on application per year
+- Paid pilot Price on application for 90 days, fully credited against the licence
 - Annual maintenance 15% of the licence
-- Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000
+- Gulf: perpetual licence from Price on application / Price on application / Price on application
 - Final price depends on bed count. Ask for a quote.
 - Global license options available
 

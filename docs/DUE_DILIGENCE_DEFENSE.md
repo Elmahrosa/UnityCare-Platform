@@ -1,4 +1,4 @@
-# 🧾 Due Diligence Defense Document (UCH)
+﻿# 🧾 Due Diligence Defense Document (UCH)
 **Confidential — Institutional Review Version**  
 **Project:** Unity Care Hospital (UCH)  
 **Positioning:** Institutional telehealth infrastructure (deployable, institution-branded, ownership-ready)
@@ -67,11 +67,11 @@ Security controls:
 ## 6) Commercial Model (Institutional)
 UCH supports procurement-friendly options:
 
-- **Perpetual on-prem licence:** from EGP 60,000  
-- **Hosted version:** from EGP 15,000 per year  
-- **Paid pilot:** EGP 75,000 for 90 days, fully credited against the licence  
+- **Perpetual on-prem licence:** from Price on application  
+- **Hosted version:** from Price on application per year  
+- **Paid pilot:** Price on application for 90 days, fully credited against the licence  
 - **Annual maintenance:** 15% of the licence  
-- **Gulf:** perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000  
+- **Gulf:** perpetual licence from Price on application / Price on application / Price on application  
 - **Sovereign / national deployment:** price on application (country identity plus deployments)  
 - Final price depends on bed count. Ask for a quote.
 

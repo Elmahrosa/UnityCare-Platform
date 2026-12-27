@@ -1,4 +1,4 @@
-# 🏥 Institutional Pilot & Licensing Proposal — UCH
+﻿# 🏥 Institutional Pilot & Licensing Proposal — UCH
 **Confidential — Board Review Version**
 
 ---
@@ -66,13 +66,13 @@ Weeks 8–16: KPI evaluation + expansion decision
 
 ## 8) Commercial Terms (Options)
 Option A (recommended):
-- Paid pilot: EGP 75,000 for 90 days, fully credited against the licence
+- Paid pilot: Price on application for 90 days, fully credited against the licence
 - 50% on signing, 50% at Month 2
 - credited toward license/ownership upon conversion
 
 Option B:
-- Perpetual on-prem licence from EGP 60,000; hosted version from EGP 15,000 per year; annual maintenance 15% of the licence
-- Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000
+- Perpetual on-prem licence from Price on application; hosted version from Price on application per year; annual maintenance 15% of the licence
+- Gulf: perpetual licence from Price on application / Price on application / Price on application
 - Final price depends on bed count. Ask for a quote.
 
 ---

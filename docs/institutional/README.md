@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # 🏥 UCH Buyer Kit
 ### Unity Care Hospital — Institutional Procurement Package
@@ -91,9 +91,9 @@ The live interactive demonstration environment allows reviewers to explore the p
 
 | Tier | Investment | Description |
 |---|---|---|
-| Institutional Pilot | $45,000 | 90-day validation deployment for a single facility |
-| Institutional License | $89,000+ | Full platform license with institution-branded institutional deployment |
-| Full IP Transfer | $275,000+ | Complete ownership of platform and deployment package |
+| Institutional Pilot | Price on application | 90-day validation deployment for a single facility |
+| Institutional License | Price on application+ | Full platform license with institution-branded institutional deployment |
+| Full IP Transfer | Price on application+ | Complete ownership of platform and deployment package |
 | Sovereign / national deployment | Price on application | Air-gapped national healthcare infrastructure |
 
 > Pilot investment is **fully credited toward license upgrade**.
@@ -113,7 +113,7 @@ The live interactive demonstration environment allows reviewers to explore the p
 
 # Market Opportunity
 
-Global digital health infrastructure spending is projected to exceed **$500B by 2030**.
+Global digital health infrastructure spending is projected to exceed **Price on applicationB by 2030**.
 
 Healthcare providers increasingly require:
 

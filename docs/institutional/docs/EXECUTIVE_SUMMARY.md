@@ -1,4 +1,4 @@
-# Executive Summary
+﻿# Executive Summary
 **Unity Care Hospital (UCH) — Sovereign Telehealth Infrastructure**  
 *Confidential — Elmahrosa International*
 
@@ -52,9 +52,9 @@ UCH eliminates these risks at the contract and infrastructure level.
 
 | Tier | Investment |
 |---|---|
-| Institutional Pilot | $45,000 (credited toward upgrade) |
-| Institutional License | $89,000+ |
-| Full IP Transfer | $275,000+ |
+| Institutional Pilot | Price on application (credited toward upgrade) |
+| Institutional License | Price on application+ |
+| Full IP Transfer | Price on application+ |
 | Sovereign / national deployment | Price on application |
 
 ---

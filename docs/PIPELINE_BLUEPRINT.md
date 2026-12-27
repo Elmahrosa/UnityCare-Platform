@@ -1,4 +1,4 @@
-# 🏥 Institutional Deal Pipeline Blueprint — UCH
+﻿# 🏥 Institutional Deal Pipeline Blueprint — UCH
 **Institutional, Structured, Executable**
 
 ---
@@ -13,7 +13,7 @@ UCH targets aligned institutional buyers:
 
 ## 2) Target tiers
 ### Tier 1 — Regional private hospital groups
-- Deal size: perpetual on-prem licence from EGP 60,000 / hosted from EGP 15,000 per year (paid pilot EGP 75,000 for 90 days, fully credited); final price depends on bed count. Ask for a quote.
+- Deal size: perpetual on-prem licence from Price on application / hosted from Price on application per year (paid pilot Price on application for 90 days, fully credited); final price depends on bed count. Ask for a quote.
 - Sales cycle: 4–6 months
 - Decision makers: CIO/CTO/Medical Director
 
@@ -23,7 +23,7 @@ UCH targets aligned institutional buyers:
 - Decision makers: MoH / Digital Transformation Office
 
 ### Tier 3 — Health-tech startups needing infrastructure
-- Deal size: perpetual on-prem licence from EGP 60,000 / hosted from EGP 15,000 per year (paid pilot EGP 75,000 for 90 days, fully credited); final price depends on bed count. Ask for a quote.
+- Deal size: perpetual on-prem licence from Price on application / hosted from Price on application per year (paid pilot Price on application for 90 days, fully credited); final price depends on bed count. Ask for a quote.
 - Sales cycle: 2–4 months
 - Decision makers: Founder/CTO
 

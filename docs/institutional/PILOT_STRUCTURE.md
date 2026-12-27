@@ -1,4 +1,4 @@
-# Pilot Deployment Structure
+﻿# Pilot Deployment Structure
 **Unity Care Hospital (UCH)**  
 *Confidential — Elmahrosa International*
 
@@ -8,7 +8,7 @@
 
 The UCH Institutional Pilot is a structured 90-day deployment designed to give procurement teams, clinical leadership, and IT governance a low-risk entry point to validate the platform before full institutional commitment.
 
-**Pilot fee: $45,000 — fully credited toward any upgrade tier.**
+**Pilot fee: Price on application — fully credited toward any upgrade tier.**
 
 ---
 
@@ -59,7 +59,7 @@ A pilot is considered successful when the following are met:
 Upon successful completion:
 
 1. **Upgrade decision** — institution selects full tier (License, IP Transfer, or Sovereign)
-2. **$45,000 credited** in full toward the selected tier
+2. **Price on application credited** in full toward the selected tier
 3. **Full deployment scoped** — facilities, integrations, data residency, regulatory packaging
 4. **Contract signed** → deployment begins within 30 days
 

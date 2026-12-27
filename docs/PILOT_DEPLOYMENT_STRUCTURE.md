@@ -1,4 +1,4 @@
-# Pilot Deployment Structure — UnityCare
+﻿# Pilot Deployment Structure — UnityCare
 **Institutional, Contractual, Technically Defined**
 
 ---
@@ -30,7 +30,7 @@ Excluded (future phases):
 ---
 
 ## 3) Commercial structure
-Option A (recommended): paid pilot EGP 75,000 for 90 days, fully credited against the licence.  
+Option A (recommended): paid pilot Price on application for 90 days, fully credited against the licence.  
 Option B: discounted license entry with maintenance requirement.
 
 ---

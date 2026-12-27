@@ -1,4 +1,4 @@
-# 🏥 Unity Care Hospital Sovereign (UCH)
+﻿# 🏥 Unity Care Hospital Sovereign (UCH)
 
 [![Deployment](https://img.shields.io/badge/Status-Deployment--Ready-green)]()
 [![Security](https://img.shields.io/badge/Security-Hardened-blue)]()
@@ -108,7 +108,7 @@ curl http://localhost/health
 
 ## 💼 Institutional Pricing
 
-### 🟢 Pilot Deployment — **$45,000**
+### 🟢 Pilot Deployment — **Price on application**
 
 * 30–90 day validation
 * Single hospital
@@ -116,7 +116,7 @@ curl http://localhost/health
 
 ---
 
-### 🟡 Institutional License — **$89,000**
+### 🟡 Institutional License — **Price on application**
 
 * Full deployable system
 * Institution-branded deployment capability
@@ -124,7 +124,7 @@ curl http://localhost/health
 
 ---
 
-### Perpetual on-prem licence — **from EGP 60,000**
+### Perpetual on-prem licence — **from Price on application**
 
 * Full platform deployment
 * Private cloud or on-prem model
@@ -132,20 +132,20 @@ curl http://localhost/health
 
 ---
 
-### Hosted version — **from EGP 15,000 per year**
+### Hosted version — **from Price on application per year**
 
 * Managed hosted deployment
 * Annual maintenance included
 
 ---
 
-### Paid pilot — **EGP 75,000 for 90 days**
+### Paid pilot — **Price on application for 90 days**
 
 * One department or one hospital
 * Fully credited against the licence
 * Technical onboarding and support
 
-Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000.
+Gulf: perpetual licence from Price on application / Price on application / Price on application
 
 Final price depends on bed count. Ask for a quote.
 ## 📊 Market Position

@@ -1,4 +1,4 @@
-# Procurement Model
+﻿# Procurement Model
 **Unity Care Hospital (UCH)**  
 *Confidential — Elmahrosa International*
 
@@ -15,7 +15,7 @@ UCH is contracted as an institutional deployment — not a subscription. Pricing
 ## Deployment Tiers
 
 ### Tier 1 — Institutional Pilot
-**$45,000**
+**Price on application**
 
 Designed as a board-approvable entry line item for institutions that require a controlled validation period before full commitment.
 
@@ -31,7 +31,7 @@ Optional annual maintenance: 12–18% of tier value
 ---
 
 ### Tier 2 — Institutional License
-**$89,000+** per region
+**Price on application+** per region
 
 Full platform deployment for regional or multi-facility rollout.
 
@@ -47,7 +47,7 @@ Optional annual maintenance: 12–18%
 ---
 
 ### Tier 3 — Full IP Transfer
-**$275,000+** one-time
+**Price on application+** one-time
 
 Complete deployment and data ownership of the platform.
 
@@ -89,7 +89,7 @@ Maintenance: negotiated per contract
        ↓
 4. Institutional Proposal delivered
        ↓
-5. Pilot agreement signed ($45K)
+5. Pilot agreement signed (Price on applicationK)
        ↓
 6. Deployment + validation (90 days)
        ↓

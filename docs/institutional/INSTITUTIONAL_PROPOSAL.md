@@ -1,4 +1,4 @@
-# Institutional Proposal
+﻿# Institutional Proposal
 **Unity Care Hospital (UCH) — Sovereign Telehealth Infrastructure**  
 *Prepared for: [Institution Name]*  
 *Date: ___/___/______*  
@@ -51,7 +51,7 @@ This proposal presents Unity Care Hospital (UCH) as a sovereign-ready telehealth
 ### Phase 3 — Conversion (Month 3)
 - Results review with executive team
 - Upgrade scoping for full tier
-- Pilot fee ($45,000) credited in full
+- Pilot fee (Price on application) credited in full
 
 ---
 
@@ -59,8 +59,8 @@ This proposal presents Unity Care Hospital (UCH) as a sovereign-ready telehealth
 
 | Item | Amount |
 |---|---|
-| Institutional Pilot | $45,000 |
-| *Credited toward full tier upon conversion* | *($45,000)* |
+| Institutional Pilot | Price on application |
+| *Credited toward full tier upon conversion* | *(Price on application)* |
 | **Net additional investment for full tier** | **[Balance]** |
 
 Payment terms: 50% on agreement signing, 50% on go-live.
