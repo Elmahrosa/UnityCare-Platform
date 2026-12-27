@@ -1,7 +1,7 @@
 # 🧾 Due Diligence Defense Document (UCH)
 **Confidential — Institutional Review Version**  
 **Project:** Unity Care Hospital (UCH)  
-**Positioning:** Institutional telehealth infrastructure (deployable, white-label, ownership-ready)
+**Positioning:** Institutional telehealth infrastructure (deployable, institution-branded, ownership-ready)
 
 ---
 

@@ -17,7 +17,7 @@ The UCH Institutional Pilot is a structured 90-day deployment designed to give p
 | Component | Included |
 |---|---|
 | Single-facility deployment | ✅ |
-| White-label branding (institution name) | ✅ |
+| Institution-branded branding (institution name) | ✅ |
 | Core modules: auth, patients, appointments, records | ✅ |
 | Audit logging and GDPR workflows | ✅ |
 | Role configuration (up to 5 roles) | ✅ |
@@ -70,7 +70,7 @@ Upon successful completion:
 The following are not included in the pilot tier and are available in upgrade tiers:
 
 - Multi-facility deployment
-- Full IP transfer / source code handover
+- Full IP transfer / deployment package handover
 - Air-gapped / offline deployment
 - Custom integrations (EHR, insurance APIs, IoT)
 - 24/7 enterprise support SLA

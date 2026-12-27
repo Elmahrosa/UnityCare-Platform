@@ -35,7 +35,7 @@ UCH eliminates these risks at the contract and infrastructure level.
 | Audit Logging | Immutable event trail for governance and compliance |
 | RBAC | Role-based access — patient, doctor, admin, pharmacist, nurse, ER |
 | GDPR Compliance | Data export and soft-delete endpoints |
-| White-Label | Full institution branding across all surfaces |
+| Institution-Branded | Full institution branding across all surfaces |
 
 ---
 
@@ -44,7 +44,7 @@ UCH eliminates these risks at the contract and infrastructure level.
 - **Dedicated instance** per institution — no shared infrastructure
 - **Air-gapped deployment** available for national/government programs
 - **Institution owns all data** — no third-party data access
-- **Source code escrow** available for Enterprise/Sovereign tiers
+- **Deployment package escrow** available for Enterprise/Sovereign tiers
 
 ---
 

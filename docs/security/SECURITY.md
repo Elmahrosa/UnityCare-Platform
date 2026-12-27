@@ -12,7 +12,7 @@ The system follows a layered architecture composed of:
 4. **Data Layer**
 5. **Infrastructure Layer**
 
-This architecture allows independent scaling, security isolation, and white-label deployment.
+This architecture allows independent scaling, security isolation, and institution-branded deployment.
 
 ---
 
@@ -100,7 +100,7 @@ The platform supports:
 - Multi-hospital networks
 - National health infrastructure
 
-Each deployment can be fully white-labeled.
+Each deployment can be fully institution-branded.
 
 ---
 

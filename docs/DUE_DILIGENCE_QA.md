@@ -1,12 +1,12 @@
 # 🧾 Due Diligence Q&A (UCH)
 **Confidential — Investor / CTO / Compliance Review**  
-**Positioning:** Institutional telehealth infrastructure (deployable, white-label, ownership-ready)
+**Positioning:** Institutional telehealth infrastructure (deployable, institution-branded, ownership-ready)
 
 ---
 
 ## A) Product & Architecture
 ### 1) What is UCH?
-UCH is a modular telehealth platform designed for institutional deployments where buyers require control, white-label capability, and optional ownership transfer.
+UCH is a modular telehealth platform designed for institutional deployments where buyers require control, institution-branded deployment capability, and optional deployment and data ownership.
 
 ### 2) What is live today vs roadmap?
 **Live (MVP):** teleconsultation, WebRTC video, RBAC, secure records storage, admin dashboard.  
@@ -55,7 +55,7 @@ No by default. Centralization is optional and requires explicit contractual appr
 
 ## D) Commercial & Procurement
 ### 14) Why not Teladoc / Amwell?
-We are not competing on consumer volume. We compete on institutional control: deployment ownership, white-label operations, and sovereign-ready posture.
+We are not competing on consumer volume. We compete on institutional control: deployment ownership, institution-branded operations, and sovereign-ready posture.
 
 ### 15) What are your pricing tiers?
 Perpetual on-prem licence from EGP 60,000. Hosted version from EGP 15,000 per year. Paid pilot EGP 75,000 for 90 days, fully credited against the licence. Annual maintenance 15% of the licence. Gulf: perpetual licence from SAR 200,000 / AED 200,000 / QAR 180,000. Sovereign / national deployment: price on application. Final price depends on bed count. Ask for a quote.
@@ -105,7 +105,7 @@ Crypto settlement is optional; fiat fallback available; compliance posture is ju
 ---
 
 ## H) Ownership & IP
-### 27) What does “Ownership Transfer” mean?
+### 27) What does “Deployment and Data Ownership” mean?
 A commercial structure where the institution obtains full control rights as contractually defined (deployment assets + operational authority). Exact terms are in the proposal template.
 
 ### 28) Is this open source?

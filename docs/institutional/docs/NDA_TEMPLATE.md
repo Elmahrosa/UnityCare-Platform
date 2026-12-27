@@ -29,7 +29,7 @@ The parties wish to evaluate a potential institutional deployment, procurement, 
 
 "Confidential Information" means any non-public information disclosed by either party including but not limited to:
 
-- Source code, architecture diagrams, and technical documentation
+- Deployment package, architecture diagrams, and technical documentation
 - Financial projections, pricing, and commercial terms
 - Security documentation and audit reports
 - Customer pipeline, deployment topology, and operational data

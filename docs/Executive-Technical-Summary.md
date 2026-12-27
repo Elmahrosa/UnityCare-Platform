@@ -17,7 +17,7 @@ Unity Care Hospital is a fully developed digital healthcare infrastructure platf
 - Emergency dispatch logic
 - AI-powered multilingual assistant (Arabic / English / French)
 - IoT vital signs monitoring
-- White-label deployment (fast rebranding)
+- Institution-branded deployment (fast rebranding)
 
 It is infrastructure software — not a startup concept.
 
@@ -76,7 +76,7 @@ Operational compliance depends on deployment environment.
 ### Monetization Models
 - Full global acquisition
 - Global licensing
-- Private clinic white-label deployment
+- Private clinic institution-branded deployment
 - Optional Pi distribution channel (add-on)
 
 ---

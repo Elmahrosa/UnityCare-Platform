@@ -35,7 +35,7 @@ All data inherits the highest classification of any field it contains. A medical
 
 ### 1.3 Data Ownership and Stewardship
 
-- **Data Owner:** The deploying healthcare institution retains full ownership of all data. The platform functions exclusively as processing infrastructure.
+- **Data Owner:** The deploying healthcare institution retains data ownership of all data. The platform functions exclusively as processing infrastructure.
 - **Data Steward:** Elmahrosa International acts as data processor, with stewardship limited to technical operation, security, and compliance enforcement.
 - **Data Controller:** The deploying institution is the data controller for the purposes of GDPR Art. 4(7).
 - **Segregation:** Each institution receives a dedicated, isolated deployment. No cross-institution data access is architecturally possible.
@@ -57,7 +57,7 @@ UnityCare is designed from first principles for sovereign operation:
 The deploying institution retains:
 
 - Full administrative control over the database, encryption keys, and infrastructure
-- Source code escrow availability for independent audit
+- Deployment package escrow availability for independent audit
 - Control over which version of the platform runs and when upgrades occur
 - Authority to terminate, suspend, or export all data at any time
 

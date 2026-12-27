@@ -55,7 +55,7 @@ Phase 3 (Weeks 8–16): KPI validation, board decision
 ## 6) Conversion path
 After pilot:
 A) Full license  
-B) Ownership transfer  
+B) Deployment and data ownership  
 C) Sovereign stack
 
 Pilot fee credited → improves close probability.

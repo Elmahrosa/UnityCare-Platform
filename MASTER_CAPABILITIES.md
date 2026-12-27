@@ -1,7 +1,7 @@
 # UnityCare Platform — Master Capabilities Registry
 
 > Single source of truth for all product claims.
-> Every capability below maps to source code, documentation, or a roadmap item.
+> Every capability below maps to deployment package, documentation, or a roadmap item.
 > No marketing claim should appear on any external surface without matching this registry.
 
 **Owner:** Elmahrosa International  

@@ -73,7 +73,7 @@ Audit logs are exportable as JSON for compliance review and governance reporting
 - Each institution receives a **dedicated, isolated deployment**
 - No cross-institution data access is architecturally possible
 - Air-gapped deployment option eliminates external network attack surface entirely
-- Source code escrow available — institution can audit full codebase
+- Deployment package escrow available — institution can audit full codebase
 
 ---
 

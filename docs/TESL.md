@@ -24,7 +24,7 @@ Full rights to **use, modify, deploy, and monetize** this software are reserved 
 
 ## 3. Grant of Limited Rights to Others
 Others are granted a **limited, revocable, non-commercial** license to:
-- View and review source code
+- View and review deployment package
 - Fork for evaluation, testing, or research only
 - Propose improvements via pull requests
 

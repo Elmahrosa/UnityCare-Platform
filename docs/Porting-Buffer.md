@@ -213,7 +213,7 @@ The `Buffer` constructor could be used to create a buffer in many different ways
 
 - `new Buffer(42)` creates a `Buffer` of 42 bytes. Before Node.js 8, this buffer contained
   *arbitrary memory* for performance reasons, which could include anything ranging from
-  program source code to passwords and encryption keys.
+  program deployment package to passwords and encryption keys.
 - `new Buffer('abc')` creates a `Buffer` that contains the UTF-8-encoded version of
   the string `'abc'`. A second argument could specify another encoding: For example,
   `new Buffer(string, 'base64')` could be used to convert a Base64 string into the original

@@ -21,7 +21,7 @@ Each service is containerised and cloud-agnostic. The reference production deplo
 ### Hybrid
 The frontend (Next.js static export or Node server) can be served from a CDN or public cloud edge while the backend and database remain on-premise. CORS must be scoped to the frontend origin. Health check endpoints should not be exposed publicly — place them behind an internal reverse proxy or VPN.
 
-### White-Label Institutional Deployment
+### Institution-Branded Institutional Deployment
 Each tenant institution receives its own deployment. Environment variables control branding via `APP_NAME`. The database is isolated per instance. The seed script (`scripts/seed.py`) can be customised with institutional demo accounts and locally relevant ICD-10 codes. No multi-tenant isolation layer exists yet — each instance is fully isolated by deployment boundary.
 
 ---

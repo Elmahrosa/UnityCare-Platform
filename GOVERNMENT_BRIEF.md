@@ -346,7 +346,7 @@ Penetration testing is planned prior to any production deployment. The ministry 
 
 - External black-box assessment.
 - Internal grey-box assessment (with API documentation).
-- Source code review (full access to the UnityCare repository).
+- Deployment package review (full access to the UnityCare repository).
 - Cryptographic audit (SHA-256 chain implementation review).
 
 Elmahrosa International will remediate all critical and high-severity findings prior to go-live.
@@ -440,7 +440,7 @@ Elmahrosa International will remediate all critical and high-severity findings p
 
 Prior to pilot commencement, the ministry may commission an independent security review covering:
 
-- Source code audit of the entire backend.
+- Deployment package audit of the entire backend.
 - Penetration testing of all API endpoints.
 - Cryptographic review of the hash chain implementation.
 - Infrastructure security assessment (network, access controls, encryption).
@@ -466,7 +466,7 @@ Elmahrosa will provide full documentation, source access, and dedicated engineer
 | **Duration** | 6 months | Annual | Multi-year (3–5) | Perpetual (10-year) |
 | **Facilities** | Single hospital | Single institution | Multi-hospital network | National (unlimited facilities) |
 | **Deployment** | On-premise / PaaS | On-premise / Private cloud | Private / Sovereign cloud | Sovereign cloud / Ministry DC |
-| **Source code** | Read-only access | Read-only access | Full source access | Full source + customization |
+| **Deployment package** | Read-only access | Read-only access | Full source access | Full source + customization |
 | **Training** | Standard (2 days) | Standard (3 days) | Advanced (5 days) | Custom curriculum |
 | **SLA** | Best-effort | 99.5% uptime | 99.9% uptime | 99.95% uptime |
 | **Support** | Business hours | 12×5 | 24×7 | Dedicated team on-site |
@@ -474,9 +474,9 @@ Elmahrosa will provide full documentation, source access, and dedicated engineer
 | **Customization** | Configuration only | Configuration + minor | Full customization | Full customization + co-development |
 | **Price** | Fixed fee | Per-bed / per-year | Negotiated | Tendered |
 
-### 9.2 White-Label Options
+### 9.2 Institution-Branded Options
 
-For ministries that require national branding, UnityCare can be white-labeled as the ministry's own sovereign health platform:
+For ministries that require national branding, UnityCare can be institution-branded as the ministry's own sovereign health platform:
 
 - Custom domain, branding, and color scheme.
 - Ministry-branded mobile applications (iOS/Android — roadmap).

@@ -4,7 +4,7 @@
 ---
 
 ## 1) Executive Summary
-Unity Care Hospital (UCH) proposes a structured paid pilot deployment of its modular digital healthcare infrastructure for **[Institution Name]** to validate operational viability before licensing or ownership transfer.
+Unity Care Hospital (UCH) proposes a structured paid pilot deployment of its modular digital healthcare infrastructure for **[Institution Name]** to validate operational viability before licensing or deployment and data ownership.
 
 ---
 
@@ -21,7 +21,7 @@ Duration: 3–6 months
 Model:
 - Dedicated instance
 - Region-specific hosting
-- White-label branding
+- Institution-branded branding
 - Environment isolation
 
 ---
@@ -88,7 +88,7 @@ Option B:
 ## 10) Post-Pilot Conversion
 Upon completion:
 A) Full License  
-B) Ownership Transfer  
+B) Deployment and Data Ownership  
 C) Sovereign Stack Deployment
 
 Pilot fees credited toward final agreement.

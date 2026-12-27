@@ -92,8 +92,8 @@ The live interactive demonstration environment allows reviewers to explore the p
 | Tier | Investment | Description |
 |---|---|---|
 | Institutional Pilot | $45,000 | 90-day validation deployment for a single facility |
-| Institutional License | $89,000+ | Full platform license with white-label institutional deployment |
-| Full IP Transfer | $275,000+ | Complete ownership of platform and source code |
+| Institutional License | $89,000+ | Full platform license with institution-branded institutional deployment |
+| Full IP Transfer | $275,000+ | Complete ownership of platform and deployment package |
 | Sovereign / national deployment | Price on application | Air-gapped national healthcare infrastructure |
 
 > Pilot investment is **fully credited toward license upgrade**.

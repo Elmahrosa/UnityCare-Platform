@@ -37,7 +37,7 @@ This proposal presents Unity Care Hospital (UCH) as a sovereign-ready telehealth
 
 ### Phase 1 — Pilot (Month 1–3)
 - Infrastructure setup and configuration within [Institution]'s environment
-- White-label branding applied
+- Institution-branded branding applied
 - Core modules activated: authentication, patient management, appointments, records, audit logging
 - Role configuration for [Institution]'s clinical and admin roles
 - Onboarding support and weekly check-ins

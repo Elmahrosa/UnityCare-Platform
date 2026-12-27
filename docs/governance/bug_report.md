@@ -22,7 +22,7 @@ salma-unity-care-hospital/
 │   │   ├── favicon.ico           # Favicon
 │   │   └── assets/               # New: 3D models for AR/VR (future use)
 │   │       └── models/           # Placeholder for AR/VR assets
-│   ├── src/                      # Source code
+│   ├── src/                      # Deployment package
 │   │   ├── components/           # Reusable UI components
 │   │   │   ├── Header.js         # Header component
 │   │   │   ├── Footer.js         # Footer component
@@ -64,7 +64,7 @@ salma-unity-care-hospital/
 │   └── webpack.config.js         # Webpack configuration
 │
 ├── backend/                      # Backend application
-│   ├── src/                      # Source code
+│   ├── src/                      # Deployment package
 │   │   ├── controllers/          # Request handlers
 │   │   │   ├── userController.js  # User-related request handlers
 │   │   │   ├── authController.js  # Authentication request handlers

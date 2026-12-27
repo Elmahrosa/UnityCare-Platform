@@ -9,7 +9,7 @@ Represented by: Ayman Seif
 Represented by: ______________________________
 
 ## 1. Software
-U_C_H Enterprise (Unity Care Hospital Platform), including source code, documentation, and related assets ("Software").
+U_C_H Enterprise (Unity Care Hospital Platform), including deployment package, documentation, and related assets ("Software").
 
 ## 2. License Type (select one)
 - ☐ Enterprise License (internal deployment)
@@ -22,7 +22,7 @@ Subject to payment and compliance with this Agreement, Licensor grants Licensee 
 
 ## 4. Restrictions
 Licensee may not:
-- resell or redistribute source code to third parties
+- resell or redistribute deployment package to third parties
 - sublicense without written consent
 - remove ownership notices / claim original authorship
 - publish the Software or make it publicly available

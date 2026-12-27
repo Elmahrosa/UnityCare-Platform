@@ -119,7 +119,7 @@ curl http://localhost/health
 ### 🟡 Institutional License — **$89,000**
 
 * Full deployable system
-* White-label capability
+* Institution-branded deployment capability
 * Private deployment
 
 ---
@@ -154,7 +154,7 @@ UCH is positioned in the **infrastructure layer** of healthcare IT.
 
 * No SaaS lock-in
 * No vendor dependency
-* Full ownership model
+* Deployment and data ownership model
 
 ---
 

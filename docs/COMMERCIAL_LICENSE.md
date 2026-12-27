@@ -23,7 +23,7 @@ Designed for private hospital networks or regional healthcare providers.
 
 Includes:
 - Multi-hospital support
-- White-label branding
+- Institution-branded branding
 - API integrations
 - Telemedicine + pharmacy modules
 - Operational dashboards
@@ -53,7 +53,7 @@ The platform can be acquired with full intellectual property transfer.
 
 Includes:
 
-- source code
+- deployment package
 - documentation
 - deployment pipeline
 - technical onboarding

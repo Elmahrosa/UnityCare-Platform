@@ -37,10 +37,10 @@ Full platform deployment for regional or multi-facility rollout.
 
 Includes:
 - Dedicated regional instance
-- White-label branding across all surfaces
+- Institution-branded branding across all surfaces
 - API-first integration surface
 - Enterprise support structure
-- Source code escrow option
+- Deployment package escrow option
 
 Optional annual maintenance: 12–18%
 
@@ -49,10 +49,10 @@ Optional annual maintenance: 12–18%
 ### Tier 3 — Full IP Transfer
 **$275,000+** one-time
 
-Complete ownership transfer of the platform.
+Complete deployment and data ownership of the platform.
 
 Includes:
-- Full repository + source code handover
+- Full repository + deployment package handover
 - Architecture and deployment documentation
 - Complete procurement diligence package
 - Structured transition support engagement
