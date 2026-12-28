@@ -90,7 +90,7 @@ const ar: Translation = {
     chainFailed: "تعذّر التحقق من السلسلة",
     consentRegister: "سجل الموافقات",
     consentSubtitle:
-      "توجيهات موافقة مُصدرة بنُسخ متتالية، دون أي بيانات تعريفية للمريض.",
+      "توجيهات موافقة بإصدارات متعددة، دون أي بيانات تعريفية للمريض.",
     columns: {
       action: "الإجراء",
       actor: "المنفّذ",
@@ -110,6 +110,27 @@ const ar: Translation = {
     emptyConsents: "لا توجد سجلات موافقة بعد.",
     system: "النظام",
     genesis: "البداية",
+    purposes: {
+      treatment: "العلاج",
+      research: "البحث",
+      data_sharing: "مشاركة البيانات",
+      cross_border: "النقل عبر الحدود",
+      ai_processing: "معالجة الذكاء الاصطناعي",
+    },
+    statuses: {
+      active: "نشط",
+      expired: "منتهي",
+      revoked: "مسحوب",
+    },
+  },
+  meta: {
+    title: "UnityCare — البنية التحتية الموثوقة للرعاية الصحية",
+    description:
+      "البنية التحتية الموثوقة للرعاية الصحية — منصة الهوية والموافقة والتكامل من Elmahrosa International.",
+  },
+  footer: {
+    copyright: "© 2026 Elmahrosa International.",
+    rights: "جميع الحقوق محفوظة.",
   },
   common: {
     loading: "جارٍ التحميل...",

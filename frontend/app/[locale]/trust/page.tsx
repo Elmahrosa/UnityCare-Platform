@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
+import type { Locale } from "@/i18n";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -29,8 +30,30 @@ type View = "loading" | "disabled" | "ready" | "unavailable";
 const shortHash = (hash: string | null, fallback: string) =>
   hash ? `${hash.slice(0, 12)}…` : fallback;
 
+/**
+ * Dates follow the page locale rather than the visitor's browser, and Arabic
+ * keeps Latin digits so a timestamp reads the same as the hashes beside it.
+ */
+const dateLocales: Record<Locale, string | undefined> = {
+  en: undefined,
+  ar: "ar-EG-u-nu-latn",
+  id: "id-ID",
+};
+
 export default function TrustPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const dateLocale = dateLocales[locale];
+  // The Arabic pattern carries right-to-left marks around its separators; they
+  // are invisible on their own but fight the LTR isolation the cells use.
+  const stripBidiMarks = (value: string) => value.replace(/[\u200e\u200f\u061c]/g, "");
+  const formatDateTime = (value: string) =>
+    stripBidiMarks(new Date(value).toLocaleString(dateLocale));
+  const formatDate = (value: string) =>
+    stripBidiMarks(new Date(value).toLocaleDateString(dateLocale));
+  // Ledger and consent values arrive as tokens; show the reader a label and
+  // keep the token itself on hover.
+  const purposeLabel = (token: string) => t.trustPage.purposes[token] ?? token;
+  const statusLabel = (token: string) => t.trustPage.statuses[token] ?? token;
   const [view, setView] = useState<View>("loading");
   const [chainValid, setChainValid] = useState(false);
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -134,10 +157,18 @@ export default function TrustPage() {
                       {entry.resource_id ? ` / ${entry.resource_id}` : ""}
                     </td>
                     <td className="py-3 pe-4 whitespace-nowrap text-gray-500">
-                      {new Date(entry.timestamp).toLocaleString()}
+                      <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
+                        {formatDateTime(entry.timestamp)}
+                      </span>
                     </td>
                     <td className="py-3 font-mono text-xs text-gray-500" title={entry.event_hash}>
-                      {shortHash(entry.event_hash, t.trustPage.genesis)}
+                      {entry.event_hash ? (
+                        <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
+                          {shortHash(entry.event_hash, t.trustPage.genesis)}
+                        </span>
+                      ) : (
+                        t.trustPage.genesis
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -172,8 +203,11 @@ export default function TrustPage() {
                     className="border-b border-gray-50 last:border-0"
                   >
                     <td className="py-3 pe-4">
-                      <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                        {consent.purpose}
+                      <span
+                        className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700"
+                        title={consent.purpose}
+                      >
+                        {purposeLabel(consent.purpose)}
                       </span>
                     </td>
                     <td className="py-3 pe-4">
@@ -183,13 +217,16 @@ export default function TrustPage() {
                             ? "bg-green-100 text-green-700"
                             : "bg-gray-100 text-gray-600"
                         }`}
+                        title={consent.status}
                       >
-                        {consent.status}
+                        {statusLabel(consent.status)}
                       </span>
                     </td>
                     <td className="py-3 pe-4 text-gray-600">{consent.jurisdiction}</td>
                     <td className="py-3 whitespace-nowrap text-gray-500">
-                      {new Date(consent.created_at).toLocaleDateString()}
+                      <span dir="ltr" style={{ unicodeBidi: "isolate" }}>
+                        {formatDate(consent.created_at)}
+                      </span>
                     </td>
                   </tr>
                 ))}

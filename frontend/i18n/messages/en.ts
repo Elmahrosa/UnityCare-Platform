@@ -108,6 +108,28 @@ export interface Translation {
     emptyConsents: string;
     system: string;
     genesis: string;
+    purposes: {
+      treatment: string;
+      research: string;
+      data_sharing: string;
+      cross_border: string;
+      ai_processing: string;
+      [token: string]: string;
+    };
+    statuses: {
+      active: string;
+      expired: string;
+      revoked: string;
+      [token: string]: string;
+    };
+  };
+  meta: {
+    title: string;
+    description: string;
+  };
+  footer: {
+    copyright: string;
+    rights: string;
   };
   common: {
     loading: string;
@@ -235,6 +257,27 @@ const en: Translation = {
     emptyConsents: "No consent records yet.",
     system: "system",
     genesis: "genesis",
+    purposes: {
+      treatment: "Treatment",
+      research: "Research",
+      data_sharing: "Data sharing",
+      cross_border: "Cross-border transfer",
+      ai_processing: "AI processing",
+    },
+    statuses: {
+      active: "Active",
+      expired: "Expired",
+      revoked: "Revoked",
+    },
+  },
+  meta: {
+    title: "UnityCare — Healthcare Trust Infrastructure",
+    description:
+      "Healthcare Trust Infrastructure — Identity, consent, and interoperability platform by Elmahrosa International.",
+  },
+  footer: {
+    copyright: "© 2026 Elmahrosa International.",
+    rights: "All rights reserved.",
   },
   common: {
     loading: "Loading...",

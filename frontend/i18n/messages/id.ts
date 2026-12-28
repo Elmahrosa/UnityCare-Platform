@@ -109,6 +109,27 @@ const id: Translation = {
     emptyConsents: "Belum ada catatan persetujuan.",
     system: "sistem",
     genesis: "genesis",
+    purposes: {
+      treatment: "Perawatan",
+      research: "Penelitian",
+      data_sharing: "Berbagi data",
+      cross_border: "Transfer lintas negara",
+      ai_processing: "Pemrosesan AI",
+    },
+    statuses: {
+      active: "Aktif",
+      expired: "Kedaluwarsa",
+      revoked: "Dicabut",
+    },
+  },
+  meta: {
+    title: "UnityCare — Infrastruktur Kepercayaan Layanan Kesehatan",
+    description:
+      "Infrastruktur Kepercayaan Layanan Kesehatan — platform identitas, persetujuan, dan interoperabilitas dari Elmahrosa International.",
+  },
+  footer: {
+    copyright: "© 2026 Elmahrosa International.",
+    rights: "Hak cipta dilindungi undang-undang.",
   },
   common: {
     loading: "Memuat...",
