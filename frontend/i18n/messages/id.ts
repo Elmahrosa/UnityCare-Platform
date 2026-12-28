@@ -5,6 +5,7 @@ const id: Translation = {
     home: "Beranda",
     features: "Fitur",
     compliance: "Kepatuhan",
+    trust: "Ledger tepercaya",
     contact: "Kontak",
     login: "Masuk",
     dashboard: "Dasbor",

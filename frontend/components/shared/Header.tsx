@@ -25,6 +25,7 @@ export default function Header({ locale, user, onLogout }: HeaderProps) {
         <nav className="hidden items-center gap-6 md:flex">
           <a href={`${homeHref}#features`} className="text-sm text-gray-600 hover:text-gray-900">{t.nav.features}</a>
           <a href={`${homeHref}#compliance`} className="text-sm text-gray-600 hover:text-gray-900">{t.nav.compliance}</a>
+          <Link href={`/${locale}/trust`} className="text-sm text-gray-600 hover:text-gray-900">{t.nav.trust}</Link>
           {user ? (
             <>
               <a href={`/${locale}/${user.role === "admin" ? "admin" : user.role === "doctor" ? "doctor" : "patient"}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">{t.nav.dashboard}</a>

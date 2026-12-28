@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     # the deployment fingerprint.
     licence_support_contact: str = ""
 
+    # Public, unauthenticated trust view (GET /demo/ledger, GET /demo/consents).
+    # Off by default: only a demo installation should ever expose its ledger.
+    public_trust_page: bool = False
+
     # WebRTC ICE servers for telemedicine rooms. A public STUN server is enough
     # for most networks; set TURN for hospitals behind symmetric NAT or a strict
     # outbound firewall, otherwise video will connect on some networks only.

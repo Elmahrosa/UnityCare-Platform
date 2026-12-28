@@ -5,6 +5,7 @@ export interface Translation {
     home: string;
     features: string;
     compliance: string;
+    trust: string;
     contact: string;
     login: string;
     dashboard: string;
@@ -102,6 +103,7 @@ const en: Translation = {
     home: "Home",
     features: "Features",
     compliance: "Compliance",
+    trust: "Trust ledger",
     contact: "Contact",
     login: "Sign In",
     dashboard: "Dashboard",

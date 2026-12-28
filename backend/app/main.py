@@ -12,6 +12,7 @@ from app.api.v1 import (
     audit_router,
     auth_router,
     consents_router,
+    demo_router,
     licence_router,
     medical_router,
     patients_router,
@@ -112,7 +113,7 @@ app.add_middleware(RateLimitMiddleware, max_requests=settings.rate_limit_per_min
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(MetricsMiddleware)
 
-for router in (auth_router, patients_router, consents_router, audit_router, admin_router, medical_router, research_router, telemedicine_router, licence_router):
+for router in (auth_router, patients_router, consents_router, audit_router, admin_router, medical_router, research_router, telemedicine_router, licence_router, demo_router):
     app.include_router(router, prefix="/api/v1")
 
 

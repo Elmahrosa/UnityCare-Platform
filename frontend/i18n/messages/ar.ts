@@ -5,6 +5,7 @@ const ar: Translation = {
     home: "الرئيسية",
     features: "المميزات",
     compliance: "الامتثال",
+    trust: "سجل الثقة",
     contact: "اتصل بنا",
     login: "تسجيل الدخول",
     dashboard: "لوحة التحكم",
