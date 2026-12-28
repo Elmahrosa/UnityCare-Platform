@@ -81,6 +81,34 @@ export interface Translation {
     consents: string;
     auditLogs: string;
   };
+  trustPage: {
+    title: string;
+    intro: string;
+    auditTrail: string;
+    chainVerified: string;
+    chainFailed: string;
+    consentRegister: string;
+    consentSubtitle: string;
+    columns: {
+      action: string;
+      actor: string;
+      resource: string;
+      time: string;
+      hash: string;
+      purpose: string;
+      status: string;
+      jurisdiction: string;
+      granted: string;
+    };
+    disabled: string;
+    unavailable: string;
+    loadingLedger: string;
+    loadingConsents: string;
+    emptyLedger: string;
+    emptyConsents: string;
+    system: string;
+    genesis: string;
+  };
   common: {
     loading: string;
     error: string;
@@ -178,6 +206,35 @@ const en: Translation = {
     patients: "Patients",
     consents: "Consents",
     auditLogs: "Audit Log",
+  },
+  trustPage: {
+    title: "Trust ledger",
+    intro:
+      "Every event in this installation is appended to a hash-chained log. Each entry carries the hash of the entry before it, so the chain can be checked end to end without trusting the vendor. This is the demo installation's log, live.",
+    auditTrail: "Audit trail",
+    chainVerified: "Chain verified",
+    chainFailed: "Chain could not be verified",
+    consentRegister: "Consent register",
+    consentSubtitle: "Versioned consent directives, with no patient identity attached.",
+    columns: {
+      action: "Action",
+      actor: "Actor",
+      resource: "Resource",
+      time: "Time",
+      hash: "Hash",
+      purpose: "Purpose",
+      status: "Status",
+      jurisdiction: "Jurisdiction",
+      granted: "Granted",
+    },
+    disabled: "The public trust view is not enabled on this installation.",
+    unavailable: "The ledger could not be loaded from this installation.",
+    loadingLedger: "Loading the ledger…",
+    loadingConsents: "Loading consents…",
+    emptyLedger: "No ledger entries yet.",
+    emptyConsents: "No consent records yet.",
+    system: "system",
+    genesis: "genesis",
   },
   common: {
     loading: "Loading...",

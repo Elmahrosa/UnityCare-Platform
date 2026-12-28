@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -25,9 +26,11 @@ interface ConsentRow {
 
 type View = "loading" | "disabled" | "ready" | "unavailable";
 
-const shortHash = (hash: string | null) => (hash ? `${hash.slice(0, 12)}…` : "genesis");
+const shortHash = (hash: string | null, fallback: string) =>
+  hash ? `${hash.slice(0, 12)}…` : fallback;
 
 export default function TrustPage() {
+  const { t } = useTranslation();
   const [view, setView] = useState<View>("loading");
   const [chainValid, setChainValid] = useState(false);
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -71,10 +74,8 @@ export default function TrustPage() {
   if (view === "disabled") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-2xl font-bold text-gray-900">Trust ledger</h1>
-        <p className="mt-3 text-sm text-gray-500">
-          The public trust view is not enabled on this installation.
-        </p>
+        <h1 className="text-2xl font-bold text-gray-900">{t.trustPage.title}</h1>
+        <p className="mt-3 text-sm text-gray-500">{t.trustPage.disabled}</p>
       </div>
     );
   }
@@ -82,23 +83,19 @@ export default function TrustPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Trust ledger</h1>
-        <p className="mt-2 max-w-3xl text-sm text-gray-500">
-          Every consent action, record access and administrative event is appended to a hash-chained
-          log. Each entry carries the hash of the entry before it, so the chain can be checked end to
-          end without trusting the vendor. This is the demo installation&apos;s log, live.
-        </p>
+        <h1 className="text-3xl font-bold text-gray-900">{t.trustPage.title}</h1>
+        <p className="mt-2 max-w-3xl text-sm text-gray-500">{t.trustPage.intro}</p>
       </div>
 
       {view === "unavailable" ? (
         <p className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-500">
-          The ledger could not be loaded from this installation.
+          {t.trustPage.unavailable}
         </p>
       ) : null}
 
       <section className="rounded-2xl border border-gray-200 bg-white p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-gray-900">Audit trail</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t.trustPage.auditTrail}</h2>
           {view === "ready" ? (
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
@@ -106,32 +103,32 @@ export default function TrustPage() {
               }`}
             >
               <span aria-hidden="true">{chainValid ? "✓" : "✕"}</span>
-              {chainValid ? "Chain verified" : "Chain could not be verified"}
+              {chainValid ? t.trustPage.chainVerified : t.trustPage.chainFailed}
             </span>
           ) : null}
         </div>
 
         {view === "loading" ? (
-          <p className="py-6 text-center text-sm text-gray-500">Loading the ledger…</p>
+          <p className="py-6 text-center text-sm text-gray-500">{t.trustPage.loadingLedger}</p>
         ) : entries.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-500">No ledger entries yet.</p>
+          <p className="py-6 text-center text-sm text-gray-500">{t.trustPage.emptyLedger}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-                  <th className="py-2 pe-4 font-medium">Action</th>
-                  <th className="py-2 pe-4 font-medium">Actor</th>
-                  <th className="py-2 pe-4 font-medium">Resource</th>
-                  <th className="py-2 pe-4 font-medium">Time</th>
-                  <th className="py-2 font-medium">Hash</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.action}</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.actor}</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.resource}</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.time}</th>
+                  <th className="py-2 font-medium">{t.trustPage.columns.hash}</th>
                 </tr>
               </thead>
               <tbody>
                 {entries.map((entry) => (
                   <tr key={entry.event_hash} className="border-b border-gray-50 last:border-0">
                     <td className="py-3 pe-4 font-medium text-gray-900">{entry.action}</td>
-                    <td className="py-3 pe-4 text-gray-600">{entry.actor_email || "system"}</td>
+                    <td className="py-3 pe-4 text-gray-600">{entry.actor_email || t.trustPage.system}</td>
                     <td className="py-3 pe-4 text-gray-600">
                       {entry.resource_type}
                       {entry.resource_id ? ` / ${entry.resource_id}` : ""}
@@ -140,7 +137,7 @@ export default function TrustPage() {
                       {new Date(entry.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3 font-mono text-xs text-gray-500" title={entry.event_hash}>
-                      {shortHash(entry.event_hash)}
+                      {shortHash(entry.event_hash, t.trustPage.genesis)}
                     </td>
                   </tr>
                 ))}
@@ -151,23 +148,21 @@ export default function TrustPage() {
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-6">
-        <h2 className="mb-1 text-lg font-semibold text-gray-900">Consent register</h2>
-        <p className="mb-4 text-sm text-gray-500">
-          Versioned consent directives, with no patient identity attached.
-        </p>
+        <h2 className="mb-1 text-lg font-semibold text-gray-900">{t.trustPage.consentRegister}</h2>
+        <p className="mb-4 text-sm text-gray-500">{t.trustPage.consentSubtitle}</p>
         {view === "loading" ? (
-          <p className="py-6 text-center text-sm text-gray-500">Loading consents…</p>
+          <p className="py-6 text-center text-sm text-gray-500">{t.trustPage.loadingConsents}</p>
         ) : consents.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-500">No consent records yet.</p>
+          <p className="py-6 text-center text-sm text-gray-500">{t.trustPage.emptyConsents}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-                  <th className="py-2 pe-4 font-medium">Purpose</th>
-                  <th className="py-2 pe-4 font-medium">Status</th>
-                  <th className="py-2 pe-4 font-medium">Jurisdiction</th>
-                  <th className="py-2 font-medium">Granted</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.purpose}</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.status}</th>
+                  <th className="py-2 pe-4 font-medium">{t.trustPage.columns.jurisdiction}</th>
+                  <th className="py-2 font-medium">{t.trustPage.columns.granted}</th>
                 </tr>
               </thead>
               <tbody>
