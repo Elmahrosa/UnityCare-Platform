@@ -106,6 +106,10 @@ class AuditService:
                         resource_id=None, details=None, ip_address=None, *, actor_role="unknown",
                         hospital_id=None, input_data=None, rule_path=None, model_version=None,
                         human_readable_rationale=None):
+        if self.db.bind and self.db.bind.dialect.name == "postgresql":
+            # One key for the whole legacy chain: a second writer waits here, then reads
+            # the hash the first one wrote instead of chaining onto the same parent.
+            await self.db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": 918273645})
         prev_legacy = await self._get_last_hash()
         now_legacy = datetime.now(UTC).replace(tzinfo=None)
         legacy = AuditEvent(

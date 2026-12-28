@@ -134,7 +134,7 @@ export default function TrustPage() {
                     <td className="py-3 pe-4 text-gray-600">{entry.actor_email || "system"}</td>
                     <td className="py-3 pe-4 text-gray-600">
                       {entry.resource_type}
-                      {entry.resource_id ? ` / ${entry.resource_id.slice(0, 8)}` : ""}
+                      {entry.resource_id ? ` / ${entry.resource_id}` : ""}
                     </td>
                     <td className="py-3 pe-4 whitespace-nowrap text-gray-500">
                       {new Date(entry.timestamp).toLocaleString()}
