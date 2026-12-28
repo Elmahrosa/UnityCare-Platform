@@ -36,9 +36,11 @@ export default function AdminDashboard() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEventItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     setLoading(true);
+    setLoadError(false);
     const token = localStorage.getItem("unitycare_token");
     if (!token) {
       if (DEMO_MODE) {
@@ -53,14 +55,29 @@ export default function AdminDashboard() {
     const headers = { Authorization: `Bearer ${token}` };
     if (tab === "users") {
       fetch(`${API}/admin/users`, { headers })
-        .then((r) => r.json())
-        .then(setUsers)
+        .then(async (r) => {
+          const data = await r.json().catch(() => null);
+          if (!r.ok || !Array.isArray(data)) {
+            setUsers([]);
+            setLoadError(true);
+            return;
+          }
+          setUsers(data);
+        })
         .catch(() => setUsers(DEMO_MODE ? mockUsers : []))
         .finally(() => setLoading(false));
     } else {
       fetch(`${API}/audit/events?limit=50`, { headers })
-        .then((r) => r.json())
-        .then((d) => setAuditEvents(d.events || d || []))
+        .then(async (r) => {
+          const data = await r.json().catch(() => null);
+          const events = Array.isArray(data) ? data : data?.events;
+          if (!r.ok || !Array.isArray(events)) {
+            setAuditEvents([]);
+            setLoadError(true);
+            return;
+          }
+          setAuditEvents(events);
+        })
         .catch(() => setAuditEvents(DEMO_MODE ? mockAuditEvents : []))
         .finally(() => setLoading(false));
     }
@@ -74,6 +91,9 @@ export default function AdminDashboard() {
         <button onClick={() => setTab("audit")} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === "audit" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"}`}>{t.admin.auditLogs}</button>
         <button onClick={() => setTab("mfa")} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === "mfa" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"}`}>MFA</button>
       </div>
+      {loadError && (
+        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{t.common.error}</p>
+      )}
       {loading ? (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (

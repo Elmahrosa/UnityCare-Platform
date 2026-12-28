@@ -27,7 +27,7 @@ export default function Header({ locale, user, onLogout }: HeaderProps) {
           <a href={`${homeHref}#compliance`} className="text-sm text-gray-600 hover:text-gray-900">{t.nav.compliance}</a>
           {user ? (
             <>
-              <a href={`/${locale}/${user.role === "admin" ? "admin" : "patient"}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">{t.nav.dashboard}</a>
+              <a href={`/${locale}/${user.role === "admin" ? "admin" : user.role === "doctor" ? "doctor" : "patient"}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">{t.nav.dashboard}</a>
               <button onClick={onLogout} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">{t.common.logout}</button>
             </>
           ) : (
