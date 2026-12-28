@@ -40,6 +40,13 @@ const dateLocales: Record<Locale, string | undefined> = {
   id: "id-ID",
 };
 
+/** Arabic reads the clock as 24 hours, so there is no AM/PM marker to place. */
+const dateTimeOptions: Record<Locale, Intl.DateTimeFormatOptions | undefined> = {
+  en: undefined,
+  ar: { hour12: false },
+  id: undefined,
+};
+
 export default function TrustPage() {
   const { t, locale } = useTranslation();
   const dateLocale = dateLocales[locale];
@@ -47,7 +54,7 @@ export default function TrustPage() {
   // are invisible on their own but fight the LTR isolation the cells use.
   const stripBidiMarks = (value: string) => value.replace(/[\u200e\u200f\u061c]/g, "");
   const formatDateTime = (value: string) =>
-    stripBidiMarks(new Date(value).toLocaleString(dateLocale));
+    stripBidiMarks(new Date(value).toLocaleString(dateLocale, dateTimeOptions[locale]));
   const formatDate = (value: string) =>
     stripBidiMarks(new Date(value).toLocaleDateString(dateLocale));
   // Ledger and consent values arrive as tokens; show the reader a label and
