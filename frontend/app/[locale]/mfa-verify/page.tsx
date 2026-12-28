@@ -15,34 +15,36 @@ export default function MFAVerifyPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("unitycare_token");
-    if (!token) {
+    const challenge = localStorage.getItem("unitycare_mfa_challenge");
+    if (!challenge) {
       router.push(`/${locale}/login`);
       return;
     }
-    // Optionally, we could check if the user actually has MFA enabled here.
-    // For simplicity, we assume we only get to this page if MFA is enabled.
   }, [router, locale]);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const token = localStorage.getItem("unitycare_token");
+    const challenge = localStorage.getItem("unitycare_mfa_challenge");
     try {
       const res = await fetch(`${API}/auth/mfa/verify`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${challenge}` },
         body: JSON.stringify({ code }),
       });
       if (!res.ok) {
         const d = await res.json();
         throw new Error(d.detail || "Invalid code");
       }
-      // Verification successful, now redirect to appropriate dashboard
+      // Real access and refresh tokens are issued only after MFA verification.
+      const tokens = await res.json();
+      localStorage.setItem("unitycare_token", tokens.access_token);
+      localStorage.setItem("unitycare_refresh_token", tokens.refresh_token);
+      localStorage.removeItem("unitycare_mfa_challenge");
       // Fetch user to determine role
       const meRes = await fetch(`${API}/admin/users/me`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
       });
       if (!meRes.ok) throw new Error("Failed to fetch user");
       const user = await meRes.json();

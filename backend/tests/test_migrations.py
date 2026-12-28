@@ -49,6 +49,7 @@ def test_chain_is_linear_and_ends_on_schema_parity():
         "004_deployment_identity",
         "005_schema_parity",
         "006_consent_patient_profile",
+        "007_mfa_session_hardening",
     ], order
     assert len(order) == len(modules), "a revision is orphaned from the chain"
 

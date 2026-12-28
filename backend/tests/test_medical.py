@@ -1,4 +1,5 @@
-﻿from datetime import UTC, datetime, timedelta
+﻿import asyncio
+from datetime import UTC, datetime, timedelta
 
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +33,8 @@ class TestVitals:
                                      test_user: User, test_patient, auth_headers: dict):
         service = MedicalService(db_session)
         await service.create_vitals(user_id=test_user.id, hospital_id=test_user.hospital_id, heart_rate=80)
+        # Ensure the second reading has a strictly later recorded_at timestamp.
+        await asyncio.sleep(0.01)
         await service.create_vitals(user_id=test_user.id, hospital_id=test_user.hospital_id, heart_rate=75)
         resp = await client.get(f"/api/v1/iot/{test_user.id}/vitals", headers=auth_headers)
         assert resp.status_code == 200

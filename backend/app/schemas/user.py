@@ -38,12 +38,41 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
+class MFAChallengeResponse(BaseModel):
+    """Issued instead of access/refresh tokens when the account has MFA enabled."""
+
+    mfa_required: bool = True
+    challenge_token: str
+    token_type: str = "mfa_challenge"
+    expires_in: int
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class MFASetupRequest(BaseModel):
+    password: str = Field(..., max_length=128)
+    # Required when the account already has an authenticator enrolled.
+    code: str | None = None
+
+
 class MFAEnableRequest(BaseModel):
+    password: str = Field(..., max_length=128)
+    # A valid TOTP code for the newly generated pending secret.
     code: str
+    # Proof of the existing authenticator or an unused recovery code when
+    # re-enrolling an already-enabled account.
+    proof_code: str | None = None
 
 
 class MFAVerifyRequest(BaseModel):
     code: str
+    challenge_token: str | None = None
 
 
 class MFADisableRequest(BaseModel):

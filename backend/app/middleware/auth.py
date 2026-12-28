@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.user import User, UserRole
 from app.services.auth import AuthService
+from app.utils.jwt_tokens import read_claim
 
 security = HTTPBearer(auto_error=False)
 
@@ -17,6 +18,10 @@ async def get_current_user(
 ) -> User:
     if not credentials:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authenticated")
+    # A login MFA challenge token is only valid on /auth/mfa/verify; using it
+    # on any other endpoint is forbidden, not merely an invalid token.
+    if read_claim(credentials.credentials, "type") == "mfa_challenge":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="MFA verification required")
     auth_service = AuthService(db)
     user = await auth_service.verify_token(credentials.credentials)
     if not user:

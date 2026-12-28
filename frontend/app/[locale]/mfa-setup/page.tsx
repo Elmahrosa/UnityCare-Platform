@@ -13,7 +13,11 @@ export default function MFASetupPage() {
   const [step, setStep] = useState<"loading" | "setup" | "verify" | "done">("loading");
   const [secret, setSecret] = useState("");
   const [provisioningUri, setProvisioningUri] = useState("");
+  const [password, setPassword] = useState("");
+  const [proofCode, setProofCode] = useState("");
   const [code, setCode] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [mfaEnabled, setMfaEnabled] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -28,6 +32,7 @@ export default function MFASetupPage() {
     })
       .then((r) => r.json())
       .then((u) => {
+        setMfaEnabled(Boolean(u.mfa_enabled));
         if (u.mfa_enabled) {
           setStep("done");
         } else {
@@ -44,9 +49,10 @@ export default function MFASetupPage() {
     try {
       const res = await fetch(`${API}/auth/mfa/setup`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password, code: mfaEnabled ? proofCode : undefined }),
       });
-      if (!res.ok) throw new Error("Failed to generate MFA secret");
+      if (!res.ok) { const d = await res.json(); throw new Error(d.detail || "Failed to generate MFA secret"); }
       const data = await res.json();
       setSecret(data.secret);
       setProvisioningUri(data.provisioning_uri);
@@ -67,9 +73,12 @@ export default function MFASetupPage() {
       const res = await fetch(`${API}/auth/mfa/enable`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ password, code, proof_code: mfaEnabled ? proofCode : undefined }),
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.detail || "Invalid code"); }
+      const data = await res.json();
+      setRecoveryCodes(data.recovery_codes || []);
+      setMfaEnabled(true);
       setStep("done");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
@@ -121,6 +130,14 @@ export default function MFASetupPage() {
             </div>
             <p className="text-lg font-medium text-gray-900">MFA is enabled</p>
             <p className="text-sm text-gray-500">Your account is protected with two-factor authentication.</p>
+            {recoveryCodes.length > 0 && (
+              <div className="rounded-lg bg-gray-50 p-3 text-left">
+                <p className="mb-2 text-sm font-medium text-gray-700">Save these one-time recovery codes now (shown only once):</p>
+                <ul className="space-y-1 font-mono text-xs text-gray-800">
+                  {recoveryCodes.map((rc) => <li key={rc}>{rc}</li>)}
+                </ul>
+              </div>
+            )}
             <button onClick={handleDisable} disabled={loading} className="w-full rounded-lg border border-red-300 px-4 py-2 text-red-600 hover:bg-red-50 disabled:opacity-50">
               Disable MFA
             </button>
@@ -131,9 +148,35 @@ export default function MFASetupPage() {
         )}
 
         {step === "setup" && (
-          <div className="space-y-4 text-center">
-            <p className="text-gray-600">Set up two-factor authentication using your authenticator app (Google Authenticator, Authy, etc.).</p>
-            <button onClick={handleSetup} disabled={loading} className="w-full rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
+          <div className="space-y-4 text-left">
+            <p className="text-center text-gray-600">Set up two-factor authentication using your authenticator app (Google Authenticator, Authy, etc.).</p>
+            <div>
+              <label htmlFor="mfa-password" className="block text-sm font-medium text-gray-700">Current password (required)</label>
+              <input
+                id="mfa-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                required
+              />
+            </div>
+            {mfaEnabled && (
+              <div>
+                <label htmlFor="mfa-proof" className="block text-sm font-medium text-gray-700">
+                  Current authenticator code or unused recovery code (required to re-enrol)
+                </label>
+                <input
+                  id="mfa-proof"
+                  type="text"
+                  value={proofCode}
+                  onChange={(e) => setProofCode(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  required
+                />
+              </div>
+            )}
+            <button onClick={handleSetup} disabled={loading || !password} className="w-full rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Generating..." : "Generate Secret Key"}
             </button>
             <Link href={`/${locale}/admin`} className="block text-center text-sm text-gray-500 hover:underline">

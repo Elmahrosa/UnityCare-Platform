@@ -13,6 +13,6 @@ from app.models.medical import (
 )
 from app.models.patient import Patient
 from app.models.research import ResearchAccessLog, ResearchCohort, ResearchStudy
-from app.models.user import Role, Session, User
+from app.models.user import MFAChallenge, MFARecoveryCode, Role, Session, User
 
-__all__ = ["Appointment", "AuditEvent", "AuditLog", "Consent", "ConsentVersion", "DeploymentIdentity", "Hospital", "IcdCode", "MedicalRecord", "MedicalRecordVersion", "Patient", "ResearchAccessLog", "ResearchCohort", "ResearchStudy", "Role", "Session", "TelemedicineSession", "TelemedicineSignal", "TeosAnchorReceipt", "User", "VitalSigns"]
+__all__ = ["Appointment", "AuditEvent", "AuditLog", "Consent", "ConsentVersion", "DeploymentIdentity", "Hospital", "IcdCode", "MFAChallenge", "MFARecoveryCode", "MedicalRecord", "MedicalRecordVersion", "Patient", "ResearchAccessLog", "ResearchCohort", "ResearchStudy", "Role", "Session", "TelemedicineSession", "TelemedicineSignal", "TeosAnchorReceipt", "User", "VitalSigns"]

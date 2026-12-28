@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     encryption_key: str = "dev-encryption-key-change-me-in-production"
+    # Optional dedicated key for encrypting TOTP secrets at rest (env-only,
+    # never committed). Falls back to ENCRYPTION_KEY when unset.
+    mfa_encryption_key: str | None = None
+    mfa_challenge_expire_seconds: int = 300
     teos_rpc_url: str | None = None
     otel_exporter_otlp_endpoint: str | None = None
 
@@ -67,6 +71,8 @@ class Settings(BaseSettings):
             problems.append("ENCRYPTION_KEY must be set to a unique production key")
         if len(self.encryption_key) < 32:
             problems.append("ENCRYPTION_KEY must contain at least 32 characters")
+        if self.mfa_encryption_key is not None and len(self.mfa_encryption_key) < 32:
+            problems.append("MFA_ENCRYPTION_KEY must contain at least 32 characters")
         if not self.database_url.startswith(("postgresql://", "postgresql+asyncpg://")):
             problems.append("DATABASE_URL must use PostgreSQL in production and staging")
         if not self.cors_origins or "*" in self.cors_origins:

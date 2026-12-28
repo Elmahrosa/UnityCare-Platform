@@ -28,7 +28,14 @@ export default function LoginPage() {
       });
       if (!res.ok) { const d = await res.json(); throw new Error(d.detail || "Login failed"); }
       const data = await res.json();
+      if (data.challenge_token) {
+        // MFA-enabled accounts receive only a short-lived challenge token.
+        localStorage.setItem("unitycare_mfa_challenge", data.challenge_token);
+        router.push(`/${locale}/mfa-verify`);
+        return;
+      }
       localStorage.setItem("unitycare_token", data.access_token);
+      localStorage.setItem("unitycare_refresh_token", data.refresh_token);
       const me = await fetch(`${API}/admin/users/me`, { headers: { Authorization: `Bearer ${data.access_token}` } });
       if (me.ok) {
         const user = await me.json();
