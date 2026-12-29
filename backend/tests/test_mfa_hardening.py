@@ -1,5 +1,7 @@
 """MFA session gating, enrolment proof, refresh/logout, and TOTP encryption."""
 
+import uuid
+
 import pyotp
 import pytest
 from httpx import AsyncClient
@@ -14,6 +16,7 @@ from app.utils.mfa_crypto import (
     encrypt_mfa_secret,
     is_encrypted_secret,
 )
+from app.utils.security import hash_password
 
 
 async def _make_user(db_session: AsyncSession, email: str, password: str = "TestPass123!", role=UserRole.DOCTOR, mfa_enabled: bool = False) -> User:
@@ -319,3 +322,58 @@ def test_migration_007_encrypts_legacy_plaintext_secrets(monkeypatch):
     with engine.connect() as conn:
         restored = conn.execute(sa.text("SELECT mfa_secret FROM users WHERE id = '11111111-1111-1111-1111-111111111111'")).scalar_one()
     assert restored == "JBSWY3DPEHPK3PXP"
+
+
+class TestPrivilegedRolesRequireMFA:
+    @pytest.mark.parametrize("role", [UserRole.SUPER_ADMIN, UserRole.HOSPITAL_ADMIN, UserRole.DOCTOR, UserRole.NURSE])
+    async def test_role_without_mfa_is_refused_at_the_endpoint(
+        self, client: AsyncClient, db_session: AsyncSession, test_hospital, role: UserRole,
+    ):
+        user = User(
+            id=uuid.uuid4(), email=f"no-mfa-{role.value}@test.com",
+            password_hash=hash_password("TestPass123!"),
+            full_name="No MFA User", role=role, hospital_id=test_hospital.id, locale="en",
+        )
+        db_session.add(user)
+        await db_session.flush()
+        headers = {"Authorization": f"Bearer {AuthService(db_session).create_access_token(user)}"}
+        resp = await client.get("/api/v1/fhir/Patient", headers=headers)
+        assert resp.status_code == 403
+        assert "MFA must be enabled" in resp.json()["detail"]
+
+    async def test_enrolled_role_reaches_the_endpoint(
+        self, client: AsyncClient, db_session: AsyncSession, test_hospital,
+    ):
+        user = User(
+            id=uuid.uuid4(), email="mfa-nurse@test.com",
+            password_hash=hash_password("TestPass123!"),
+            full_name="Enrolled Nurse", role=UserRole.NURSE,
+            hospital_id=test_hospital.id, mfa_enabled=True, locale="en",
+        )
+        db_session.add(user)
+        await db_session.flush()
+        headers = {"Authorization": f"Bearer {AuthService(db_session).create_access_token(user)}"}
+        resp = await client.get("/api/v1/fhir/Patient", headers=headers)
+        assert resp.status_code == 200
+
+
+class TestMFAVerifyAttemptLimit:
+    async def test_five_wrong_codes_lock_the_account(self, client: AsyncClient, db_session: AsyncSession):
+        email = "mfa-limit@test.com"
+        password = "TestPass123!"
+        # Keep the ORM instance alive: on SQLite a reload would return
+        # locked_until naive, which authenticate() cannot compare to aware UTC.
+        user = await _make_user(db_session, email, password, mfa_enabled=True)
+        login = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+        assert login.status_code == 200
+        headers = {"Authorization": f"Bearer {login.json()['challenge_token']}"}
+
+        for _ in range(4):
+            bad = await client.post("/api/v1/auth/mfa/verify", json={"code": "000000"}, headers=headers)
+            assert bad.status_code == 400
+        fifth = await client.post("/api/v1/auth/mfa/verify", json={"code": "000000"}, headers=headers)
+        assert fifth.status_code == 400
+        sixth = await client.post("/api/v1/auth/mfa/verify", json={"code": "000000"}, headers=headers)
+        assert sixth.status_code == 401
+        locked = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+        assert locked.status_code == 401

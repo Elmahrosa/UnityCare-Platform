@@ -24,6 +24,8 @@ class ConsentService:
         consent_data: dict | None = None,
         granted_by: uuid.UUID | None = None,
         patient_profile_id: uuid.UUID | None = None,
+        hospital_id: uuid.UUID | None = None,
+        actor_role: str = "unknown",
     ) -> Consent:
         consent = Consent(
             patient_id=patient_id,
@@ -59,6 +61,9 @@ class ConsentService:
             resource_type="consent",
             resource_id=str(consent.id),
             actor_id=granted_by or patient_id,
+            actor_role=actor_role,
+            hospital_id=hospital_id,
+            human_readable_rationale="The patient recorded a consent decision.",
         )
         return consent
 
@@ -75,7 +80,13 @@ class ConsentService:
         )
         return list(result.scalars().all())
 
-    async def revoke_consent(self, consent_id: uuid.UUID, actor_id: uuid.UUID | None = None) -> Consent | None:
+    async def revoke_consent(
+        self,
+        consent_id: uuid.UUID,
+        actor_id: uuid.UUID | None = None,
+        hospital_id: uuid.UUID | None = None,
+        actor_role: str = "unknown",
+    ) -> Consent | None:
         consent = await self.get_consent(consent_id)
         if not consent or consent.status == ConsentStatus.REVOKED:
             return None
@@ -104,6 +115,9 @@ class ConsentService:
             resource_type="consent",
             resource_id=str(consent_id),
             actor_id=actor_id,
+            actor_role=actor_role,
+            hospital_id=hospital_id,
+            human_readable_rationale="The patient revoked a consent decision.",
         )
         return consent
 

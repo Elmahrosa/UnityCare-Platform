@@ -47,6 +47,22 @@ async def _consent_hospital_id(
     return await _patient_hospital_id(db, patient_id)
 
 
+def _refuse_staff_consent_write(current_user: User) -> None:
+    """Only the patient may create or revoke a consent record for themselves.
+
+    Refused here rather than by the role check so the caller learns why: a
+    clinician who needs a consent recorded must use the patient's own session.
+    The refusal is not audited in this change because the request transaction is
+    rolled back when the 403 is raised.
+    """
+    if current_user.role == UserRole.PATIENT:
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail={"error": "consent_requires_patient", "reason": "patient_only"},
+    )
+
+
 def _enforce_consent_hospital(hospital_id: uuid.UUID | None, patient_hospital_id: uuid.UUID | None) -> None:
     """A staff actor may only touch consents of patients in their own hospital.
     Returns 404 rather than 403 so the endpoint does not confirm the record exists."""
@@ -73,6 +89,7 @@ async def create_consent(
     patient_scope: uuid.UUID | None = Depends(get_patient_scope),
     hospital_id: uuid.UUID | None = Depends(get_consent_hospital_scope),
 ):
+    _refuse_staff_consent_write(current_user)
     profile = None
     if data.patient_profile_id is not None:
         result = await db.execute(select(Patient).where(Patient.id == data.patient_profile_id))
@@ -83,7 +100,8 @@ async def create_consent(
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot create consent for another patient")
     if patient_scope and data.patient_id != patient_scope:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot create consent for another patient")
-    _enforce_consent_hospital(hospital_id, await _patient_hospital_id(db, data.patient_id))
+    patient_hospital_id = await _patient_hospital_id(db, data.patient_id)
+    _enforce_consent_hospital(hospital_id, patient_hospital_id)
     if profile is not None:
         _enforce_consent_hospital(hospital_id, profile.hospital_id)
     service = ConsentService(db)
@@ -95,6 +113,8 @@ async def create_consent(
         expires_at=data.expires_at,
         consent_data=data.consent_data,
         granted_by=current_user.id,
+        hospital_id=patient_hospital_id,
+        actor_role=current_user.role.value,
     )
     return consent
 
@@ -140,13 +160,20 @@ async def revoke_consent(
     patient_scope: uuid.UUID | None = Depends(get_patient_scope),
     hospital_id: uuid.UUID | None = Depends(get_consent_hospital_scope),
 ):
+    _refuse_staff_consent_write(current_user)
     service = ConsentService(db)
     consent = await service.get_consent(consent_id)
     if not consent:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consent not found")
     await _enforce_consent_patient_scope(db, consent, patient_scope, "Cannot revoke another patient's consent")
-    _enforce_consent_hospital(hospital_id, await _consent_hospital_id(db, consent.patient_id, consent.patient_profile_id))
-    consent = await service.revoke_consent(consent_id, actor_id=current_user.id)
+    consent_hospital_id = await _consent_hospital_id(db, consent.patient_id, consent.patient_profile_id)
+    _enforce_consent_hospital(hospital_id, consent_hospital_id)
+    consent = await service.revoke_consent(
+        consent_id,
+        actor_id=current_user.id,
+        hospital_id=consent_hospital_id,
+        actor_role=current_user.role.value,
+    )
     if not consent:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consent not found or already revoked")
     return consent

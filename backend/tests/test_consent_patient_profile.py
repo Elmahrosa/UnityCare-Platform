@@ -43,69 +43,71 @@ class TestConsentPatientProfile:
             "consent_data": {"filed_for": "patient_without_login"},
         }
         resp = await client.post("/api/v1/consent", json=payload, headers=provider_headers)
-        assert resp.status_code == 201
-        data = resp.json()
-        assert data["patient_id"] == str(test_provider.id)
-        assert data["patient_profile_id"] == str(unlinked_patient.id)
-        assert data["status"] == "active"
-        assert data["version"] == 1
-        assert data["signature_hash"] is not None
+        assert resp.status_code == 403
+        assert resp.json()["detail"]["reason"] == "patient_only"
 
-        consent = await db_session.get(Consent, uuid.UUID(data["id"]))
+        consent = await ConsentService(db_session).create_consent(
+            patient_id=test_provider.id,
+            patient_profile_id=unlinked_patient.id,
+            purpose=ConsentPurpose.TREATMENT,
+            jurisdiction="US",
+            consent_data={"filed_for": "patient_without_login"},
+        )
+        assert consent.patient_id == test_provider.id
         assert consent.patient_profile_id == unlinked_patient.id
+        assert consent.status == "active"
+        assert consent.version == 1
+        assert consent.signature_hash is not None
+
+        stored = await db_session.get(Consent, consent.id)
+        assert stored.patient_profile_id == unlinked_patient.id
         versions = await ConsentService(db_session).get_consent_versions(consent.id)
         assert versions[0].snapshot["patient_profile_id"] == str(unlinked_patient.id)
 
         # Old-way read-by-user endpoint does not break on profile-linked consents.
         listed = await client.get(f"/api/v1/consent/patient/{test_provider.id}", headers=provider_headers)
         assert listed.status_code == 200
-        assert any(item["id"] == data["id"] for item in listed.json())
+        assert any(item["id"] == str(consent.id) for item in listed.json())
 
     async def test_unknown_profile_is_rejected(
         self,
         client: AsyncClient,
-        test_provider: User,
-        provider_headers: dict,
+        test_user: User,
+        test_patient: Patient,
+        auth_headers: dict,
     ):
         resp = await client.post(
             "/api/v1/consent",
             json={
-                "patient_id": str(test_provider.id),
+                "patient_id": str(test_user.id),
                 "patient_profile_id": str(uuid.uuid4()),
                 "purpose": "treatment",
             },
-            headers=provider_headers,
+            headers=auth_headers,
         )
         assert resp.status_code == 404
         assert resp.json()["detail"] == "Patient profile not found"
 
-    async def test_profile_hospital_scope_is_enforced(
+    async def test_patient_cannot_file_for_another_patients_profile(
         self,
         client: AsyncClient,
         db_session: AsyncSession,
         unlinked_patient: Patient,
-        test_provider: User,
-        provider_headers: dict,
+        test_user: User,
+        test_patient: Patient,
+        auth_headers: dict,
     ):
-        from app.models.medical import Hospital
-
-        foreign = Hospital(id=uuid.uuid4(), name="Other Hospital", is_active=True)
-        db_session.add(foreign)
-        await db_session.flush()
-        unlinked_patient.hospital_id = foreign.id
-        await db_session.flush()
-
         resp = await client.post(
             "/api/v1/consent",
             json={
-                "patient_id": str(test_provider.id),
+                "patient_id": str(test_user.id),
                 "patient_profile_id": str(unlinked_patient.id),
                 "purpose": "treatment",
             },
-            headers=provider_headers,
+            headers=auth_headers,
         )
-        assert resp.status_code == 404
-        assert resp.json()["detail"] == "Consent not found"
+        assert resp.status_code == 403
+        assert resp.json()["detail"] == "Cannot create consent for another patient"
 
     def test_foreign_key_contract(self):
         """patient_id stays NOT NULL -> users.id CASCADE; profile link is nullable -> patients.id SET NULL."""
@@ -126,6 +128,7 @@ class TestConsentPatientProfile:
         test_user: User,
         test_patient: Patient,
         provider_headers: dict,
+        auth_headers: dict,
     ):
         service = ConsentService(db_session)
         consent = await service.create_consent(
@@ -139,7 +142,7 @@ class TestConsentPatientProfile:
         assert resp.status_code == 200
         assert resp.json()["patient_profile_id"] is None
 
-        revoked = await client.post(f"/api/v1/consent/{consent.id}/revoke", headers=provider_headers)
+        revoked = await client.post(f"/api/v1/consent/{consent.id}/revoke", headers=auth_headers)
         assert revoked.status_code == 200
         assert revoked.json()["status"] == "revoked"
         assert revoked.json()["version"] == 2

@@ -11,6 +11,17 @@ from app.utils.jwt_tokens import read_claim
 
 security = HTTPBearer(auto_error=False)
 
+# Roles whose sessions must be protected by a second factor. A password alone
+# must never be enough to reach patient data or an administrative surface.
+MFA_REQUIRED_ROLES = frozenset({
+    UserRole.ADMIN,
+    UserRole.PROVIDER,
+    UserRole.SUPER_ADMIN,
+    UserRole.HOSPITAL_ADMIN,
+    UserRole.DOCTOR,
+    UserRole.NURSE,
+})
+
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
@@ -39,19 +50,19 @@ def require_role(*roles: UserRole):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
         return current_user
     async def role_with_mfa(current_user: User = Depends(role_checker)):
-        if current_user.role in (UserRole.ADMIN, UserRole.PROVIDER) and not current_user.mfa_enabled:
+        if current_user.role in MFA_REQUIRED_ROLES and not current_user.mfa_enabled:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="MFA must be enabled for this role. Call POST /auth/mfa/setup to configure.",
             )
         return current_user
-    if UserRole.ADMIN in roles or UserRole.PROVIDER in roles:
+    if MFA_REQUIRED_ROLES.intersection(roles):
         return role_with_mfa
     return role_checker
 
 
 async def require_mfa_enabled(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.role in (UserRole.ADMIN, UserRole.PROVIDER) and not current_user.mfa_enabled:
+    if current_user.role in MFA_REQUIRED_ROLES and not current_user.mfa_enabled:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="MFA must be enabled for this role. Call POST /auth/mfa/setup to configure.",

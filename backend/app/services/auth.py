@@ -328,6 +328,24 @@ class AuthService:
         result = await self.db.execute(select(User).where(User.id == user_id))
         return result.scalar_one_or_none()
 
-    async def list_users(self, skip: int = 0, limit: int = 100) -> list:
-        result = await self.db.execute(select(User).offset(skip).limit(limit))
+    async def register_failed_mfa_attempt(self, user: User) -> None:
+        """Count a wrong TOTP code against the account, the same way a wrong
+        password is counted. The lockout is per account, so it holds even when
+        the caller can spoof its source address."""
+        user.failed_login_attempts += 1
+        if user.failed_login_attempts >= 5:
+            user.locked_until = datetime.now(UTC) + timedelta(minutes=15)
+            await self.db.execute(
+                delete(MFAChallenge).where(
+                    MFAChallenge.user_id == user.id,
+                    MFAChallenge.consumed_at.is_(None),
+                )
+            )
+        await self.db.flush()
+
+    async def list_users(self, skip: int = 0, limit: int = 100, hospital_id: uuid.UUID | None = None) -> list:
+        stmt = select(User)
+        if hospital_id is not None:
+            stmt = stmt.where(User.hospital_id == hospital_id)
+        result = await self.db.execute(stmt.offset(skip).limit(limit))
         return list(result.scalars().all())
